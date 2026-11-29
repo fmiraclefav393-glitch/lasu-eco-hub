@@ -462,6 +462,12 @@ function openTutor(code,matId,item){
     <button class="btn" id="tgo" style="max-width:none">Ask the tutor</button>
     <div id="tout" style="margin-top:12px"></div>
     <button class="btn s" id="tdrop" style="max-width:none;display:none">Drop to Study Room</button>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)">
+      <b>Use Gemini or ChatGPT instead</b>
+      <p class="sub" style="margin:4px 0 8px">Copies your full note with a structured study prompt. Then open the app and paste it (long-press the box, then Paste).</p>
+      <button class="btn n" id="tgem" style="max-width:none">Copy note for Gemini</button>
+      <div id="tgmsg" style="margin-top:8px"></div>
+    </div>
     <p class="sub" style="margin-top:10px">AI can make mistakes. Check against your lecturer’s notes.</p>
   </div>`);
   let mode="explain",last="";
@@ -477,6 +483,28 @@ function openTutor(code,matId,item){
       $("tdrop").style.display="";
     }catch(e){tutMsg().innerHTML=`<p class="sub">${esc(tutErr(e))}</p>`}
     btn.disabled=false;
+  };
+  $("tgem").onclick=async()=>{
+    const b=$("tgem"),msg=$("tgmsg");
+    b.disabled=true;msg.innerHTML='<p class="sub">Copying your note…</p>';
+    try{
+      const snap=await getDoc(D("mat_text/"+matId));
+      if(!snap.exists())throw new Error("no text");
+      const P=snap.data();
+      const body=P.chunks.map(c=>`[Page ${c.page}] ${c.text}`).join("\n\n").slice(0,60000);
+      const head=`I'm a 300-level Economics student (${code}, LASU Ojo). Below is my lecture note "${P.title}". Please explain it in a structured way:\n1. Overview in 3 to 4 sentences.\n2. Key terms in plain language.\n3. Step-by-step explanation from first principles, with any maths worked through.\n4. One worked example from the note, with every step shown.\n5. Two real-world scenarios (one everyday, one from Nigeria).\n6. Two business decision problems that use the concept.\n7. Five quick check questions, with answers at the end.\n8. A 3-point summary.\nUse simple language and short paragraphs. If anything in the note is unclear or missing, say so instead of guessing.\n\n=== MY NOTE ===\n`;
+      const all=head+body;
+      try{
+        await navigator.clipboard.writeText(all);
+        msg.innerHTML='<p class="sub" style="color:var(--ok)">Copied ✓ Now open an app and paste:</p>'+
+          '<a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;max-width:none">Open Gemini</a>'+
+          '<a class="btn n" href="https://chatgpt.com" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;max-width:none;margin-top:6px">Open ChatGPT</a>';
+      }catch(err){
+        msg.innerHTML='<p class="sub">Your phone blocked automatic copy. Tap the box, select all, and copy:</p><textarea readonly rows="5" id="tgtxt" style="font-size:13px">'+esc(all.slice(0,20000))+'</textarea>';
+        $("tgtxt").onclick=()=>$("tgtxt").select();
+      }
+    }catch(e){msg.innerHTML='<p class="sub">Could not load this note’s text. Ask the rep to re-add the PDF.</p>'}
+    b.disabled=false;
   };
   $("tdrop").onclick=async()=>{
     const b=$("tdrop");
