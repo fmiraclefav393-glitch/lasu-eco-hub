@@ -140,6 +140,19 @@ textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--gbrd);borde
 .nofx #fx,.lite #fx{display:none}
 @media(prefers-reduced-motion:reduce){#fx i{animation:none}}
 #fxt{width:100%;margin-top:8px;padding:8px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;color:var(--tx);background:var(--ibg);border:1px solid var(--bd);cursor:pointer}
+
+/* ===== Greeting figure and Plan ===== */
+#hello{position:fixed;right:14px;bottom:96px;z-index:160;pointer-events:none;animation:helloIn .7s cubic-bezier(.2,.8,.2,1) both}
+#hello.out{animation:helloOut .8s ease-in both}
+.hb{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.hbub{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:14px;font-weight:600;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.hbot{width:84px;height:84px;filter:drop-shadow(0 10px 18px rgba(var(--acrgb),.3))}
+.harm{transform-origin:92px 62px;animation:hwave .45s ease-in-out 3 alternate}
+@keyframes helloIn{from{opacity:0;transform:translate(40px,10px)}to{opacity:1;transform:none}}
+@keyframes helloOut{to{opacity:0;transform:translate(40px,10px)}}
+@keyframes hwave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+.lite #hello{display:none}
+@media(prefers-reduced-motion:reduce){#hello,.harm{animation:none}}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script></head><body>
 <svg class="deco d1" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".55" stop-color="#cfd8d3" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient></defs><path d="M50 5C60 5 66 30 95 38C99 50 99 50 95 62C66 70 60 95 50 95C40 95 34 70 5 62C1 50 1 50 5 38C34 30 40 5 50 5Z" fill="url(#gs)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/></svg>
 <svg class="deco d2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5C60 5 66 30 95 38C99 50 99 50 95 62C66 70 60 95 50 95C40 95 34 70 5 62C1 50 1 50 5 38C34 30 40 5 50 5Z" fill="url(#gs)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/></svg>
@@ -152,7 +165,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <div class="row" style="align-items:center;gap:10px"><h1 style="flex:1">300L Economics Class Hub</h1><div id="thm" style="position:relative"><button id="thb" class="glass" aria-label="Appearance" aria-haspopup="true" aria-expanded="false"></button><div id="thp" class="glass pop" role="menu" hidden><button class="opt" data-v="light" role="menuitem" aria-label="Light mode" title="Light"></button><button class="opt" data-v="dark" role="menuitem" aria-label="Dark mode" title="Dark"></button><button class="opt" data-v="auto" role="menuitem" aria-label="Phone default" title="Phone default"></button><button class="opt" data-v="lite" role="menuitem" aria-label="Smooth mode" title="Smooth mode (faster on slower phones)"></button></div></div></div>
 <p class="sub" id="greet" style="cursor:pointer"></p>
 <div id="warn" class="warn" hidden></div>
-<nav><button data-t="st" class="on">Today</button><button data-t="at">Attendance</button><button data-t="mt">Materials</button><button data-t="dl">Deadlines</button><button data-t="po">Poster</button><button data-t="sr">Study</button></nav>
+<nav><button data-t="st" class="on">Today</button><button data-t="at">Attendance</button><button data-t="mt">Materials</button><button data-t="dl">Deadlines</button><button data-t="po">Poster</button><button data-t="sr">Study</button><button data-t="pl">Plan</button></nav>
 <section id="st"></section>
 <section id="at" hidden>
 <div class="card"><b>Sign attendance</b>
@@ -168,6 +181,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="mt" hidden></section>
 <section id="dl" hidden></section>
 <section id="sr" hidden></section>
+<section id="pl" hidden></section>
 <section id="po" hidden></section>
 <footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 13</footer>
 </main>
@@ -297,8 +311,9 @@ function greet(){
   g.textContent=part+(n?", "+n:"")+" · LASU Ojo";
   g.title=n?"Tap to change your name":"Tap to add your name";
 }
-if($("greet"))$("greet").onclick=()=>{const v=prompt("Your first name (shown in the greeting)",gname());if(v!==null){try{localStorage.setItem("gname",v.trim().slice(0,30))}catch(e){}greet()}};
+if($("greet"))$("greet").onclick=openNamePicker;
 greet();setInterval(greet,60000);
+plSchedule();showHello();
 
 let srDoc=null,srUnsub=null,srDay="",srMsg="";
 function srOpenNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=510&&m<600}
@@ -582,6 +597,125 @@ async function askTutorFree(code,matId,mode,q){
   const sources=[`${P.title} (this material)`,...refs.map(r=>`${r.title}, p.${r.page}`)];
   return {text,sources:[...new Set(sources)]};
 }
+/* ===== Name picker from the class list ===== */
+function savePerson(name,matric){
+  try{localStorage.setItem("gname",name.slice(0,40));localStorage.setItem("gmat",matric||"")}catch(e){}
+  greet();showHello();
+}
+function openNamePicker(){
+  const people=roster.filter(r=>r.name).slice().sort((a,b)=>a.name.localeCompare(b.name));
+  openLB(`<div class="card" style="max-width:520px;margin:0 auto">
+    <b>Who are you?</b>
+    <p class="sub" style="margin:4px 0 8px">Pick your name from the class list. It’s saved on this phone.</p>
+    <input id="npq" placeholder="Search your name">
+    <div id="npl" style="max-height:50vh;overflow:auto;margin-top:8px"></div>
+    <button class="btn n" id="npm" style="max-width:none;margin-top:8px">My name is not listed</button>
+  </div>`);
+  const draw=q=>{
+    const f=people.filter(r=>r.name.toLowerCase().includes(q.toLowerCase())).slice(0,60);
+    $("npl").innerHTML=f.length?f.map(r=>`<button class="b n" data-np="${esc(r.id)}" style="display:block;width:100%;text-align:left;margin:4px 0;padding:10px;cursor:pointer">${esc(r.name)}</button>`).join(""):'<p class="sub">No match. Tap “My name is not listed”.</p>';
+  };
+  draw("");
+  $("npq").oninput=()=>draw($("npq").value.trim());
+  $("npl").onclick=e=>{
+    const b=e.target.closest("[data-np]");if(!b)return;
+    const r=people.find(x=>x.id===b.dataset.np);
+    if(r){savePerson(r.name,r.matric||"");closeLB()}
+  };
+  $("npm").onclick=()=>{const v=prompt("Type your first name");if(v&&v.trim())savePerson(v.trim(),"");closeLB()};
+}
+
+/* ===== Greeting figure: waves in, says hello, fades out (original design) ===== */
+function showHello(){
+  const n=gname();
+  if(!n||sessionStorage.getItem("hello_shown"))return;
+  sessionStorage.setItem("hello_shown","1");
+  const h=new Date().getHours(),part=h>=5&&h<12?"Good morning":h>=12&&h<17?"Good afternoon":"Good evening";
+  const el=document.createElement("div");el.id="hello";el.setAttribute("aria-hidden","true");
+  el.innerHTML=`<div class="hb"><div class="hbub">${part}, ${esc(n)}</div>
+    <svg class="hbot" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="50" fill="var(--card)" stroke="var(--ac)" stroke-width="5"/>
+      <circle cx="60" cy="60" r="38" fill="none" stroke="var(--ac)" stroke-opacity=".3" stroke-width="2"/>
+      <g stroke="var(--ac)" stroke-width="4" stroke-linecap="round"><line x1="60" y1="60" x2="60" y2="36"/><line x1="60" y1="60" x2="78" y2="66"/></g>
+      <circle cx="60" cy="60" r="4" fill="var(--ac)"/>
+      <g class="harm"><path d="M92 62 q12 -4 16 -20" fill="none" stroke="var(--ac)" stroke-width="5" stroke-linecap="round"/></g>
+    </svg></div>`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.classList.add("out"),6000);
+  setTimeout(()=>el.remove(),6900);
+}
+
+/* ===== Plan (saved on this phone) and reminders ===== */
+let plDay="today",plTimers=[];
+const PL_KEY=d=>"plan_"+d;
+const plDate=()=>{if(plDay==="today")return ymd(new Date());const t=new Date();t.setDate(t.getDate()+1);return ymd(t)};
+function plLoad(d){try{return JSON.parse(localStorage.getItem(PL_KEY(d))||"[]")}catch(e){return []}}
+function plSave(d,items){try{localStorage.setItem(PL_KEY(d),JSON.stringify(items))}catch(e){}}
+function plNotify(text){
+  const title="Plan reminder",opts={body:text,icon:"icon-192.png",tag:"plan"};
+  const fallback=()=>{try{new Notification(title,opts)}catch(e){}};
+  if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opts)).catch(fallback);
+  else fallback();
+}
+function plSchedule(){
+  plTimers.forEach(clearTimeout);plTimers=[];
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  plLoad(ymd(new Date())).forEach(it=>{
+    if(!it.remind||!it.time||it.done)return;
+    const [h,m]=it.time.split(":").map(Number),at=new Date();
+    at.setHours(h,m,0,0);
+    const ms=at-Date.now();
+    if(ms>0)plTimers.push(setTimeout(()=>plNotify(it.text),ms));
+  });
+}
+function renderPlan(){
+  const el=$("pl"),d=plDate(),items=plLoad(d),ok=("Notification" in window)&&Notification.permission==="granted";
+  el.innerHTML=`<div class="card">
+    <b>My plan</b>
+    <p class="sub" style="margin:4px 0 10px">Private to this phone. Reminders show while the app is open.</p>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button class="b ${plDay==="today"?"":"n"}" data-pd="today" style="cursor:pointer">Today</button>
+      <button class="b ${plDay==="tomorrow"?"":"n"}" data-pd="tomorrow" style="cursor:pointer">Tomorrow</button>
+    </div>
+    <input id="pli" placeholder="What do you want to get done?">
+    <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+      <input type="time" id="plt" style="flex:1;margin:0">
+      <label style="font-size:14px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="plr" style="width:auto;margin:0"> Remind me</label>
+    </div>
+    <button class="btn" id="pladd" style="max-width:none">Add to plan</button>
+    ${ok?"":'<button class="btn n" id="plperm" style="max-width:none;margin-top:6px">Turn on reminders</button>'}
+    <p class="sub" id="plm"></p>
+  </div>
+  <div class="card"><b>${plDay==="tomorrow"?"Tomorrow":"Today"} (${items.filter(i=>i.done).length} of ${items.length} done)</b>
+    ${items.length?items.map(i=>`<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--bd)">
+      <input type="checkbox" data-pdone="${esc(i.id)}" ${i.done?"checked":""} style="width:20px;height:20px;margin:0;flex-shrink:0">
+      <div style="flex:1;${i.done?"text-decoration:line-through;opacity:.6":""}"><div style="word-break:break-word">${esc(i.text)}</div>${i.time?`<small style="color:var(--mu)">${esc(i.time)}${i.remind?" · reminder on":""}</small>`:""}</div>
+      <button class="b n" data-pdel="${esc(i.id)}" style="cursor:pointer">✕</button></div>`).join(""):'<p class="sub">Nothing planned yet.</p>'}
+  </div>`;
+  el.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{plDay=b.dataset.pd;renderPlan()});
+  $("pladd").onclick=()=>{
+    const t=$("pli").value.trim();
+    if(!t){$("plm").textContent="Type what you want to do.";return}
+    const cur=plLoad(d);
+    cur.push({id:Date.now().toString(36),text:t.slice(0,120),time:$("plt").value,remind:$("plr").checked&&!!$("plt").value,done:false});
+    plSave(d,cur);plSchedule();renderPlan();
+  };
+  el.querySelectorAll("[data-pdone]").forEach(c=>c.onchange=()=>{
+    const cur=plLoad(d),it=cur.find(x=>x.id===c.dataset.pdone);
+    if(it)it.done=c.checked;
+    plSave(d,cur);plSchedule();renderPlan();
+  });
+  el.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>{
+    plSave(d,plLoad(d).filter(x=>x.id!==b.dataset.pdel));plSchedule();renderPlan();
+  });
+  if($("plperm"))$("plperm").onclick=async()=>{
+    if(!("Notification" in window)){$("plm").textContent="This browser doesn’t support notifications.";return}
+    const p=await Notification.requestPermission();
+    if(p==="granted"){plSchedule();renderPlan()}
+    else $("plm").textContent="Notifications are blocked. Turn them on for Chrome in your phone’s settings.";
+  };
+}
+
 function showPresent(d){
   document.getElementById("pres")?.remove();
   const cc=COURSES.find(x=>x[0]===d.course);
@@ -614,11 +748,12 @@ const idOf=m=>m.replace(/[^A-Z0-9]/g,"");
 
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
-  ["st","at","mt","dl","po","sr"].forEach(id=>$(id).hidden=id!==b.dataset.t);
+  ["st","at","mt","dl","po","sr","pl"].forEach(id=>$(id).hidden=id!==b.dataset.t);
   b.scrollIntoView({inline:"center",block:"nearest"});
   if(b.dataset.t==="mt")renderMat();
   if(b.dataset.t==="dl")renderDL();
   if(b.dataset.t==="sr")renderStudy();
+  if(b.dataset.t==="pl")renderPlan();
   if(b.dataset.t==="po"&&db&&!isPoster)getDoc(D("config/poster")).then(d=>{pin=d.exists()?d.data().pin:null;renderPoster()}).catch(()=>warn("Can’t reach the database."));
 });
 
