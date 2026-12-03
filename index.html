@@ -176,6 +176,15 @@ body.bb nav{display:none}
 #bbar button.on{color:var(--ac);background:rgba(var(--acrgb),.14)}
 #me .card{display:block;width:100%;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
 #me .card b{font-size:16px}
+
+/* ===== Today summary and bottom bar polish ===== */
+#tsum{margin:0 0 14px}
+.tsum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.tsum-grid div{background:rgba(var(--acrgb),.08);border:1px solid var(--bd);border-radius:14px;padding:10px 4px;text-align:center}
+.tsum-grid b{display:block;font-size:20px;color:var(--ac)}
+.tsum-grid span{font-size:11px;color:var(--mu)}
+#bbar button.on svg{stroke-width:2.2}
+#bbar button.on span{font-weight:700}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script></head><body>
 
 
@@ -826,6 +835,8 @@ function buildBottomBar(){
 function goTab(t){
   document.querySelectorAll("#bbar button").forEach(b=>b.classList.toggle("on",b.dataset.bt===t));
   $("me").hidden=t!=="me";
+  if(t==="st")renderTodaySum();
+  if($("tsum"))$("tsum").hidden=t!=="st";
   if(t==="me"){renderMe();return}
   const btn=document.querySelector('nav button[data-t="'+t+'"]');
   if(btn)btn.click();
@@ -837,6 +848,26 @@ function renderMe(){
   $("me").innerHTML=`<div class="card" style="cursor:default"><b>${esc(n)}</b><div class="sub" style="margin-top:4px">${mt?esc(mt):"Matric number not set"}</div></div>`+
     items.map(([k,t,d])=>`<button class="card" data-mt="${k}" style="margin-top:10px"><b>${t}</b><div class="sub" style="margin-top:4px">${d}</div></button>`).join("");
   $("me").querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>goTab(b.dataset.mt));
+}
+
+
+/* ===== Today summary card ===== */
+function renderTodaySum(){
+  let el=$("tsum");
+  if(!el){el=document.createElement("div");el.id="tsum";$("st").parentNode.insertBefore(el,$("st"))}
+  const d=ymd(new Date());
+  const ups=Object.entries(board||{}).filter(([k])=>k.endsWith("_"+d)).map(([,v])=>v);
+  const cnt=k=>ups.filter(u=>u&&u.kind===k).length;
+  const plan=plLoad(d),done=plan.filter(x=>x.done).length;
+  const dt=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  el.className="card";
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:18px">Today</b><span class="sub">${esc(dt)}</span></div>
+    <div class="tsum-grid">
+      <div><b>${cnt("h")}</b><span>Holding</span></div>
+      <div><b>${cnt("m")}</b><span>Moved</span></div>
+      <div><b>${cnt("c")}</b><span>Cancelled</span></div>
+      <div><b>${done}/${plan.length}</b><span>Plan done</span></div>
+    </div>`;
 }
 
 function showPresent(d){
