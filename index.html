@@ -166,6 +166,16 @@ textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--gbrd);borde
 .ob-h{margin:0 0 6px;font-size:24px;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600}
 @keyframes obIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#onboard{animation:none;transition:none}}
+
+/* ===== Bottom bar (Phase 1) ===== */
+body.bb{padding-bottom:96px}
+body.bb nav{display:none}
+#bbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 20px));z-index:140;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px;border-radius:24px;background:var(--card);border:1px solid var(--bd);box-shadow:0 14px 36px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#bbar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border:0;border-radius:16px;background:none;color:var(--mu);font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+#bbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bbar button.on{color:var(--ac);background:rgba(var(--acrgb),.14)}
+#me .card{display:block;width:100%;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
+#me .card b{font-size:16px}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script></head><body>
 <svg class="deco d1" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".55" stop-color="#cfd8d3" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient></defs><path d="M50 5C60 5 66 30 95 38C99 50 99 50 95 62C66 70 60 95 50 95C40 95 34 70 5 62C1 50 1 50 5 38C34 30 40 5 50 5Z" fill="url(#gs)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/></svg>
 <svg class="deco d2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5C60 5 66 30 95 38C99 50 99 50 95 62C66 70 60 95 50 95C40 95 34 70 5 62C1 50 1 50 5 38C34 30 40 5 50 5Z" fill="url(#gs)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/></svg>
@@ -195,6 +205,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="dl" hidden></section>
 <section id="sr" hidden></section>
 <section id="pl" hidden></section>
+<section id="me" hidden></section>
 <section id="po" hidden></section>
 <footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 13</footer>
 </main>
@@ -326,7 +337,7 @@ function greet(){
 }
 if($("greet"))$("greet").onclick=openNamePicker;
 greet();setInterval(greet,60000);
-setTimeout(()=>{plSchedule();showOnboard();fillMe();setupRegHints();showHello()},0);
+setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();showHello()},0);
 
 let srDoc=null,srUnsub=null,srDay="",srMsg="";
 function srOpenNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=510&&m<600}
@@ -792,6 +803,40 @@ function showOnboard(){
     ov.classList.add("ob-out");
     setTimeout(()=>ov.remove(),650);
   };
+}
+
+
+/* ===== Bottom bar (Phase 1): drives the existing screens ===== */
+const BB_ICONS={
+  st:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  mt:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
+  at:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',
+  sr:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.5 0 5 1.5 5 4.5"/></svg>',
+  me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>'
+};
+const BB_TABS=[["st","Today"],["mt","Courses"],["at","Attend"],["sr","Study"],["me","Me"]];
+function buildBottomBar(){
+  const bar=document.createElement("div");bar.id="bbar";bar.setAttribute("role","navigation");
+  bar.innerHTML=BB_TABS.map(([k,l])=>`<button data-bt="${k}" aria-label="${l}">${BB_ICONS[k]}<span>${l}</span></button>`).join("");
+  document.body.appendChild(bar);
+  document.body.classList.add("bb");
+  bar.querySelectorAll("button").forEach(b=>b.onclick=()=>goTab(b.dataset.bt));
+  goTab("st");
+}
+function goTab(t){
+  document.querySelectorAll("#bbar button").forEach(b=>b.classList.toggle("on",b.dataset.bt===t));
+  $("me").hidden=t!=="me";
+  if(t==="me"){renderMe();return}
+  const btn=document.querySelector('nav button[data-t="'+t+'"]');
+  if(btn)btn.click();
+}
+function renderMe(){
+  const n=gname()||"Student";
+  let mt="";try{mt=localStorage.getItem("gmat")||""}catch(e){}
+  const items=[["pl","My plan","Tasks and reminders for today or tomorrow"],["dl","Deadlines","Tests and assignments"],["po","Rep poster","For course reps"],["sr","Study room","Tonight’s shared room"]];
+  $("me").innerHTML=`<div class="card" style="cursor:default"><b>${esc(n)}</b><div class="sub" style="margin-top:4px">${mt?esc(mt):"Matric number not set"}</div></div>`+
+    items.map(([k,t,d])=>`<button class="card" data-mt="${k}" style="margin-top:10px"><b>${t}</b><div class="sub" style="margin-top:4px">${d}</div></button>`).join("");
+  $("me").querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>goTab(b.dataset.mt));
 }
 
 function showPresent(d){
