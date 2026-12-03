@@ -185,6 +185,26 @@ body.bb nav{display:none}
 .tsum-grid span{font-size:11px;color:var(--mu)}
 #bbar button.on svg{stroke-width:2.2}
 #bbar button.on span{font-weight:700}
+
+/* ===== Holding page ===== */
+.tsum-tap{cursor:pointer}
+.hpage{width:100%;max-width:520px;margin:0 auto;padding:18px 16px 28px;max-height:92vh;overflow:auto;text-align:left}
+.hhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.hh{margin:0;font-size:24px;font-weight:700}
+.hcard{position:relative;display:flex;margin:12px 0;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,rgba(var(--acrgb),.24),rgba(var(--acrgb),.06));border:1px solid rgba(var(--acrgb),.5);box-shadow:0 10px 28px rgba(var(--acrgb),.18)}
+.hbar{width:6px;background:var(--ac);flex-shrink:0}
+.hbody{padding:14px 16px;flex:1;min-width:0}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hcode{font-weight:800;font-size:18px;color:var(--tx)}
+.hlive{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--ac)}
+.hlive i{width:8px;height:8px;border-radius:50%;background:var(--ac);animation:hpulse 1.4s infinite}
+@keyframes hpulse{0%{box-shadow:0 0 0 0 rgba(var(--acrgb),.7)}70%{box-shadow:0 0 0 8px rgba(var(--acrgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--acrgb),0)}}
+.htitle{font-size:14px;color:var(--mu);margin-top:2px}
+.htime{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:999px;background:var(--ac);color:var(--card);font-weight:700;font-size:15px}
+.hstatus{margin-top:8px;font-size:13px;font-weight:600;color:var(--ac)}
+.hnote{margin-top:8px;font-size:13px;color:var(--tx)}
+.hby{margin-top:6px;font-size:12px;color:var(--mu)}
+@media(prefers-reduced-motion:reduce){.hlive i{animation:none}}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script></head><body>
 
 
@@ -863,11 +883,59 @@ function renderTodaySum(){
   el.className="card";
   el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:18px">Today</b><span class="sub">${esc(dt)}</span></div>
     <div class="tsum-grid">
-      <div><b>${cnt("h")}</b><span>Holding</span></div>
+      <div class="tsum-tap" data-hold="1"><b>${cnt("h")}</b><span>Holding</span></div>
       <div><b>${cnt("m")}</b><span>Moved</span></div>
       <div><b>${cnt("c")}</b><span>Cancelled</span></div>
       <div><b>${done}/${plan.length}</b><span>Plan done</span></div>
     </div>`;
+  el.querySelector("[data-hold]").onclick=openHolding;
+}
+
+
+/* ===== Holding page: only classes with a holding update ===== */
+function fmt12(t){
+  if(!t)return "";
+  const [h,m]=t.split(":").map(Number);
+  return ((h%12)||12)+":"+String(m).padStart(2,"0")+(h<12?" AM":" PM");
+}
+function holdingToday(){
+  const now=new Date(),d=ymd(now),nowM=now.getHours()*60+now.getMinutes();
+  const toM=t=>{if(!t)return null;const [h,m]=t.split(":").map(Number);return h*60+m};
+  return Object.entries(board||{})
+    .filter(([k,v])=>k.endsWith("_"+d)&&v&&v.kind==="h")
+    .map(([k,v])=>{
+      const m=k.match(/^([A-Za-z]+)(\d+)_/),code=m?m[1].toUpperCase()+" "+m[2]:k;
+      const c=COURSES.find(x=>x[0]===code);
+      return {code,title:c?c[1]:"",st:v.st||"",en:v.en||"",note:v.note||"",by:v.by||"",startM:toM(v.st),endM:toM(v.en),nowM};
+    })
+    .sort((a,b)=>(a.startM??9999)-(b.startM??9999));
+}
+function openHolding(){
+  const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
+  const list=holdingToday();
+  const dt=now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  const cards=list.map(c=>{
+    let status;
+    if(c.startM==null)status="Start time not set";
+    else if(nowM<c.startM){const diff=c.startM-nowM;status="Starts in "+(diff>=60?Math.floor(diff/60)+"h ":"")+(diff%60)+"m";}
+    else if(c.endM!=null&&nowM<=c.endM)status="In progress now";
+    else status="Ended";
+    return `<div class="hcard"><span class="hbar"></span><div class="hbody">
+      <div class="hrow"><span class="hcode">${esc(c.code)}</span><span class="hlive"><i></i>HOLDING</span></div>
+      <div class="htitle">${esc(c.title)}</div>
+      ${c.st?`<div class="htime">${esc(fmt12(c.st))}${c.en?" – "+esc(fmt12(c.en)):""}</div>`:""}
+      <div class="hstatus">${esc(status)}</div>
+      ${c.note?`<div class="hnote">${esc(c.note)}</div>`:""}
+      ${c.by?`<div class="hby">Posted by ${esc(c.by)}</div>`:""}
+    </div></div>`;
+  }).join("");
+  openLB(`<div class="hpage">
+    <div class="hhead"><button class="b n" id="hback" style="cursor:pointer">← Back</button><span class="sub">${esc(dt)}</span></div>
+    <h2 class="hh">Holding today</h2>
+    <p class="sub" style="margin:4px 0 4px">${list.length} ${list.length===1?"class":"classes"} holding</p>
+    ${list.length?cards:'<div class="card"><p class="sub">No classes are holding today.</p></div>'}
+  </div>`);
+  $("hback").onclick=closeLB;
 }
 
 function showPresent(d){
