@@ -180,7 +180,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <button class="btn" id="as">Mark me present</button>
 <div class="msg" id="amsg"></div>
 <p class="sub" style="margin:8px 0 0">If your lecturer turns on the location check, the app asks for your location once, when you tap Mark me present. Only your distance from the venue is saved, not where you are.</p></div>
-<div class="card"><b>Register (one time)</b><p class="sub">Add your name and matric number. A course rep will approve it.</p><input id="rn" placeholder="Full name"><input id="rm" placeholder="Matric number" autocapitalize="characters"><button class="btn s" id="rs">Register</button><div class="msg" id="rmsg"></div></div>
+<div class="card"><b>Register (one time)</b><p class="sub">Add your name and matric number. A course rep will approve it.</p><input id="rn" placeholder="Full name" autocomplete="name"><input id="rp" placeholder="What should we call you? e.g. Miracle"><input id="rm" placeholder="Matric number" autocapitalize="characters"><button class="btn s" id="rs">Register</button><div class="msg" id="rmsg"></div></div>
 </section>
 <section id="mt" hidden></section>
 <section id="dl" hidden></section>
@@ -317,7 +317,7 @@ function greet(){
 }
 if($("greet"))$("greet").onclick=openNamePicker;
 greet();setInterval(greet,60000);
-setTimeout(()=>{plSchedule();showHello()},0);
+setTimeout(()=>{plSchedule();fillMe();setupRegHints();showHello()},0);
 
 let srDoc=null,srUnsub=null,srDay="",srMsg="";
 function srOpenNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=510&&m<600}
@@ -602,9 +602,27 @@ async function askTutorFree(code,matId,mode,q){
   return {text,sources:[...new Set(sources)]};
 }
 /* ===== Name picker from the class list ===== */
-function savePerson(name,matric){
-  try{localStorage.setItem("gname",name.slice(0,40));localStorage.setItem("gmat",matric||"")}catch(e){}
-  greet();showHello();
+function savePerson(name,matric,full){
+  try{
+    localStorage.setItem("gname",name.slice(0,40));
+    localStorage.setItem("gmat",matric||"");
+    if(full)localStorage.setItem("gfull",full.slice(0,80));
+  }catch(e){}
+  greet();fillMe();showHello();
+}
+function fillMe(){
+  let f="",m="";try{f=localStorage.getItem("gfull")||"";m=localStorage.getItem("gmat")||""}catch(e){}
+  if(f&&$("an")&&!$("an").value)$("an").value=f;
+  if(m&&$("am")&&!$("am").value)$("am").value=m;
+  if(f&&$("rn")&&!$("rn").value)$("rn").value=f;
+  if(m&&$("rm")&&!$("rm").value)$("rm").value=m;
+}
+function setupRegHints(){
+  if(!$("rn")||!$("rp"))return;
+  $("rp").addEventListener("input",()=>{$("rp").dataset.touched="1"});
+  $("rn").addEventListener("input",()=>{
+    if(!$("rp").dataset.touched)$("rp").value=$("rn").value.trim().split(/\s+/)[0]||"";
+  });
 }
 function openNamePicker(){
   const people=roster.filter(r=>r.name).slice().sort((a,b)=>a.name.localeCompare(b.name));
@@ -624,7 +642,7 @@ function openNamePicker(){
   $("npl").onclick=e=>{
     const b=e.target.closest("[data-np]");if(!b)return;
     const r=people.find(x=>x.id===b.dataset.np);
-    if(r){savePerson(r.name,r.matric||"");closeLB()}
+    if(r){savePerson(r.name.split(/\s+/)[0],r.matric||"",r.name);closeLB()}
   };
   $("npm").onclick=()=>{const v=prompt("Type your first name");if(v&&v.trim())savePerson(v.trim(),"");closeLB()};
 }
@@ -1185,6 +1203,7 @@ $("rs").onclick=async()=>{
     const ref=D("roster/"+idOf(mat)),ex=await getDoc(ref);
     if(ex.exists()){m.textContent=ex.data().status==="approved"?"You’re already approved.":"Already registered. Waiting for approval.";return}
     await setDoc(ref,{name,matric:mat,status:"pending",t:Date.now()});
+    savePerson(($("rp").value.trim()||name.split(/\s+/)[0]),mat,name);
     m.textContent="Registered. A course rep will approve you.";
   }catch(e){m.textContent="Something went wrong. Try again."}
 };
