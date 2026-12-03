@@ -157,6 +157,15 @@ textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--gbrd);borde
 .lite #hello{display:none}
 @media(prefers-reduced-motion:reduce){#hello,.harm,.heye{animation:none}}
 .gn{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;letter-spacing:.01em}
+
+/* ===== First-time welcome page ===== */
+#onboard{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg);overflow:auto;animation:obIn .6s ease-out both;transition:opacity .6s ease,transform .6s ease}
+#onboard.ob-out{opacity:0;transform:translateY(-24px);pointer-events:none}
+.ob-card{width:100%;max-width:420px;margin:0;padding:26px 22px}
+.ob-card input{margin-top:10px}
+.ob-h{margin:0 0 6px;font-size:24px;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600}
+@keyframes obIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#onboard{animation:none;transition:none}}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script></head><body>
 <svg class="deco d1" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".55" stop-color="#cfd8d3" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient></defs><path d="M50 5C60 5 66 30 95 38C99 50 99 50 95 62C66 70 60 95 50 95C40 95 34 70 5 62C1 50 1 50 5 38C34 30 40 5 50 5Z" fill="url(#gs)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/></svg>
 <svg class="deco d2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5C60 5 66 30 95 38C99 50 99 50 95 62C66 70 60 95 50 95C40 95 34 70 5 62C1 50 1 50 5 38C34 30 40 5 50 5Z" fill="url(#gs)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/></svg>
@@ -317,7 +326,7 @@ function greet(){
 }
 if($("greet"))$("greet").onclick=openNamePicker;
 greet();setInterval(greet,60000);
-setTimeout(()=>{plSchedule();fillMe();setupRegHints();showHello()},0);
+setTimeout(()=>{plSchedule();showOnboard();fillMe();setupRegHints();showHello()},0);
 
 let srDoc=null,srUnsub=null,srDay="",srMsg="";
 function srOpenNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=510&&m<600}
@@ -740,6 +749,48 @@ function renderPlan(){
     const p=await Notification.requestPermission();
     if(p==="granted"){plSchedule();renderPlan()}
     else $("plm").textContent="Notifications are blocked. Turn them on for Chrome in your phone’s settings.";
+  };
+}
+
+
+/* ===== First-time welcome page: shown until the phone is set up ===== */
+function showOnboard(){
+  let done=false;try{done=!!localStorage.getItem("gmat")}catch(e){}
+  if(done||$("onboard"))return;
+  const ov=document.createElement("div");ov.id="onboard";
+  ov.innerHTML=`<div class="card ob-card">
+    <h2 class="ob-h">Welcome</h2>
+    <p class="sub">Set up your account once. After this, the app remembers you on this phone.</p>
+    <input id="ob_name" placeholder="Full name" autocomplete="name" autocapitalize="words">
+    <input id="ob_call" placeholder="What should we call you? e.g. Miracle">
+    <input id="ob_mat" placeholder="Matric number" autocapitalize="characters">
+    <button class="btn" id="ob_go" style="max-width:none;margin-top:14px">Continue</button>
+    <p class="sub" id="ob_msg" style="margin-top:10px"></p>
+  </div>`;
+  document.body.appendChild(ov);
+  let touched=false;
+  $("ob_call").addEventListener("input",()=>{touched=true});
+  $("ob_name").addEventListener("input",()=>{
+    if(!touched)$("ob_call").value=$("ob_name").value.trim().split(/\s+/)[0]||"";
+  });
+  $("ob_go").onclick=async()=>{
+    const name=$("ob_name").value.trim().replace(/\s+/g," ");
+    const mat=$("ob_mat").value.trim().toUpperCase();
+    const call=$("ob_call").value.trim()||name.split(" ")[0];
+    const m=$("ob_msg");
+    if(!name||!mat){m.textContent="Enter your full name and matric number.";return}
+    if(!db){m.textContent="Still connecting. Try again in a moment.";return}
+    $("ob_go").disabled=true;m.textContent="Setting up your account…";
+    try{
+      const ref=D("roster/"+idOf(mat)),ex=await getDoc(ref);
+      if(!ex.exists())await setDoc(ref,{name,matric:mat,status:"pending",t:Date.now()});
+    }catch(e){
+      m.textContent="Couldn’t reach the database. Check your connection and try again.";
+      $("ob_go").disabled=false;return;
+    }
+    savePerson(call.slice(0,40),mat,name);
+    ov.classList.add("ob-out");
+    setTimeout(()=>ov.remove(),650);
   };
 }
 
