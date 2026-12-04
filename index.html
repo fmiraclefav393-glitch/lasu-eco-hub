@@ -889,6 +889,7 @@ function buildBottomBar(){
 }
 function goTab(t){
   document.querySelectorAll("#bbar button").forEach(b=>b.classList.toggle("on",b.dataset.bt===t));
+  ["st","at","mt","dl","po","sr","pl","me"].forEach(id=>{if($(id))$(id).hidden=true});
   $("me").hidden=t!=="me";
   if(t==="st")renderTodaySum();
   if($("tsum"))$("tsum").hidden=t!=="st";
