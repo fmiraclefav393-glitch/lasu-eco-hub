@@ -1287,7 +1287,9 @@ async function renderMat(){
   const el=$("mt");
   if(!db){el.innerHTML="";return}
   if(!mview){
-    el.innerHTML=`<p class="sub">Tap a course to see notes, past questions and more.</p>`+COURSES.map(([c,t])=>`<button class="btn s" style="text-align:left" data-m="${c}">${c} · ${t}</button>`).join("");
+    const ELECTIVE=new Set(["ECO 337","ECO 303"]);
+    const grp=(title,list)=>list.length?`<p style="margin:14px 0 4px"><b>${title}</b></p>`+list.map(([c,t])=>`<button class="btn s" style="text-align:left" data-m="${c}">${c} · ${t}</button>`).join(""):"";
+    el.innerHTML=`<p class="sub">Tap a course to see notes, past questions and more.</p>`+grp("Compulsory",COURSES.filter(x=>!ELECTIVE.has(x[0])))+grp("Elective",COURSES.filter(x=>ELECTIVE.has(x[0])));
     el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mview=b.dataset.m;renderMat()});
     return;
   }
