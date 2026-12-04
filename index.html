@@ -1073,7 +1073,7 @@ function showPresent(d){
   const cc=COURSES.find(x=>x[0]===d.course);
   const when=new Date(d.t).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true});
   const check=d.verified?"Location verified"+(d.d!==undefined?" · "+d.d+" m":""):"Class code";
-  const rows=[["Student",d.name],["Matric",d.matric],["Lecturer",d.lec||"Not listed"],["Course",d.course+(cc?" · "+cc[1]:"")],["Venue",d.venue||"Not listed"],["Time marked",when],["Check",check]];
+  const rows=[["Student",d.name],["Matric",d.matric],["Department","Economics"],["Lecturer",d.lec||"Not listed"],["Course",d.course+(cc?" · "+cc[1]:"")],["Venue",d.venue||"Not listed"],["Time marked",when]];
   const o=document.createElement("div");
   o.id="pres";o.className="pres";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
   o.innerHTML=`<div class="card pt">
