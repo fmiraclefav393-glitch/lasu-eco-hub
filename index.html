@@ -3,7 +3,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>300L Economics Class Hub</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Playfair+Display:ital,wght@1,600&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <script>try{var n=navigator,L=localStorage.getItem("lite");if(L==="1"||(L===null&&((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))))document.documentElement.classList.add("lite")}catch(e){}try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f6b3f">
@@ -225,7 +225,7 @@ body.bb nav{display:none}
 .att{border-radius:22px;padding:16px;background:var(--card);border:1px solid var(--bd)}
 .att-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .att-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
-.att-big{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:600;font-size:56px;line-height:1.1;margin-top:4px;background:linear-gradient(135deg,#fff3b0 0%,#d4a93c 45%,#f6e27a 60%,#b8862b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.att-big{font-family:"Orbitron",system-ui,sans-serif;font-style:normal;font-weight:900;font-size:50px;letter-spacing:.04em;line-height:1.1;margin-top:4px;background:linear-gradient(135deg,#fff3b0 0%,#d4a93c 45%,#f6e27a 60%,#b8862b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .att-hexes{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;justify-content:center}
 .hx{text-align:center}
 .hx-shape{position:relative;width:64px;height:72px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:rgba(var(--acrgb),.14);overflow:hidden;display:flex;align-items:center;justify-content:center}
@@ -981,7 +981,7 @@ function idCardHTML(){
   const ok=!!r&&r.status==="approved";
   const status=!mat?"Not registered":ok?"Approved":r?"Pending approval":"Not yet registered";
   return `<div class="idc">
-    <div class="idc-top"><span class="idc-label">300L Economics · Class Hub</span><span class="idc-chip ${ok?"ok":""}">${esc(status)}</span></div>
+    <div class="idc-top"><span class="idc-label">300L Economics · Class Hub</span><span class="idc-chip ${ok?"ok":""}" id="idcChip">${esc(status)}</span></div>
     <div class="idc-main">
       <div class="idc-init">${esc(initialsOf(name)||"•")}</div>
       <div class="idc-info">
@@ -991,7 +991,7 @@ function idCardHTML(){
       </div>
       <div class="idc-qr" id="idcQR"></div>
     </div>
-    <div class="idc-foot"><span>Economics · 300 Level</span><span>2026 / 2027</span></div>
+    <div class="idc-foot"><span>Economics · 300 Level</span><span>2026 / 2027 · 1st Semester</span></div>
   </div>`;
 }
 function drawQR(){
@@ -1050,7 +1050,22 @@ function renderMe(){
     '<div class="me-grid">'+items.map(([k,t,ic])=>`<button class="card me-tile" data-mt="${k}"><span class="me-ic">${ic}</span><b>${t}</b></button>`).join("")+'</div>';
   $("me").querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>goTab(b.dataset.mt));
   drawQR();
+  refreshOwnStatus();
   loadAttendance();
+}
+
+
+/* ===== Your own registration status, read straight from your roster record ===== */
+async function refreshOwnStatus(){
+  let mat="";try{mat=localStorage.getItem("gmat")||""}catch(e){}
+  const chip=$("idcChip");
+  if(!mat||!chip||!db)return;
+  try{
+    const snap=await getDoc(D("roster/"+idOf(mat)));
+    const st=snap.exists()?snap.data().status:"";
+    chip.textContent=st==="approved"?"Approved":st?"Pending approval":"Not yet registered";
+    chip.classList.toggle("ok",st==="approved");
+  }catch(e){}
 }
 
 function showPresent(d){
