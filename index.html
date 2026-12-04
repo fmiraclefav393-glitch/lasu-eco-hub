@@ -232,6 +232,13 @@ body.bb nav{display:none}
 .hx-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#f6e27a,#d4a93c)}
 .hx-shape span{position:relative;font-weight:700;font-size:13px;color:var(--tx);text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .hx small{display:block;font-size:11px;color:var(--mu);margin-top:4px}
+
+/* ===== Me: navigation tiles ===== */
+.me-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#me .me-tile{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
+#me .me-tile b{font-size:15px}
+.me-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(var(--acrgb),.14);color:var(--ac)}
+.me-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
 
 
@@ -1031,10 +1038,15 @@ async function loadAttendance(){
   }
 }
 function renderMe(){
-  const items=[["pl","My plan","Tasks and reminders for today or tomorrow"],["dl","Deadlines","Tests and assignments"],["po","Rep poster","For course reps"],["sr","Study room","Tonight’s shared room"]];
+  const items=[
+    ["pl","My plan",'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l2.5 2.5L16 9"/></svg>'],
+    ["dl","Deadlines",'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'],
+    ["po","Rep poster",'<svg viewBox="0 0 24 24"><path d="M4 10v4l10 4V6L4 10z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg>'],
+    ["sr","Study room",BB_ICONS.sr]
+  ];
   $("me").innerHTML=idCardHTML()+
     '<div id="attbox" style="margin-top:14px"><div class="card"><p class="sub">Loading your attendance…</p></div></div>'+
-    items.map(([k,t,d])=>`<button class="card" data-mt="${k}" style="margin-top:10px"><b>${t}</b><div class="sub" style="margin-top:4px">${d}</div></button>`).join("");
+    '<div class="me-grid">'+items.map(([k,t,ic])=>`<button class="card me-tile" data-mt="${k}"><span class="me-ic">${ic}</span><b>${t}</b></button>`).join("")+'</div>';
   $("me").querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>goTab(b.dataset.mt));
   drawQR();
   loadAttendance();
