@@ -394,7 +394,7 @@ setTimeout(()=>{hideSplash();if(!boardReady&&db)warn("Still connecting… check 
 function gname(){try{return localStorage.getItem("gname")||""}catch(e){return ""}}
 function greet(){
   const g=$("greet");if(!g)return;
-  const h=new Date().getHours(),n=gname(),part=h>=5&&h<12?"Good morning":h>=12&&h<17?"Good afternoon":"Good evening";
+  const h=new Date().getHours(),n=gname(),part=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
   g.innerHTML=esc(part)+(n?', <span class="gn">'+esc(n)+'</span>':"");
   g.title=n?"Tap to change your name":"Tap to add your name";
 }
@@ -736,7 +736,7 @@ function showHello(){
   const n=gname();
   if(!n||sessionStorage.getItem("hello_shown"))return;
   sessionStorage.setItem("hello_shown","1");
-  const h=new Date().getHours(),part=h>=5&&h<12?"Good morning":h>=12&&h<17?"Good afternoon":"Good evening";
+  const h=new Date().getHours(),part=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
   const el=document.createElement("div");el.id="hello";el.setAttribute("aria-hidden","true");
   el.innerHTML=`<div class="hb"><div class="hbub">${part}, ${esc(n)}</div>
     <svg class="hbot" viewBox="0 0 120 120">
