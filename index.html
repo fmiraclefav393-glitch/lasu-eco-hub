@@ -566,7 +566,9 @@ function openTutor(code,matId,item){
     <button class="btn s" id="tdrop" style="max-width:none;display:none">Drop to Study Room</button>
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)">
       <b>Ask another AI</b>
-      <p class="sub" style="margin:4px 0 8px">Sends your full note with a structured study prompt to Gemini or ChatGPT, ready to send.</p>
+      <p class="sub" style="margin:4px 0 8px">Sends your full note with a study prompt to Gemini or ChatGPT, ready to send.</p>
+      <select id="gpreset" style="margin:0 0 8px"><option value="lecturer">Lecturer explanation</option><option value="revision">Exam revision</option><option value="business">Business and real-world</option><option value="summary">One-page summary</option></select>
+      <p class="sub" style="margin:0 0 8px">Notes with diagrams or charts: tap Open, download the original PDF, and attach it in Gemini or ChatGPT with the + button. The AI can read the images in the original file.</p>
       <button class="btn n" id="tgem" style="max-width:none">Ask another AI</button>
       <div id="tgmsg" style="margin-top:8px"></div>
     </div>
@@ -586,11 +588,12 @@ function openTutor(code,matId,item){
     }catch(e){tutMsg().innerHTML=`<p class="sub">${esc(tutErr(e))}</p>`}
     btn.disabled=false;
   };
-  const gemPrompt=P=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${P.title}". Please teach it to me the way an excellent lecturer would in a live class, so that I understand it fully and do not just memorise it.\n\nStructure your answer like this:\n1. Big picture: why this topic matters and where it fits in the course. Name the topics that come before it and the ones that come after it.\n2. Building blocks: define every key term in plain language, with a one-line everyday example for each.\n3. Lecture-style explanation: go through the ideas one at a time, from first principles. For each idea, explain what it means, why it works, and what would happen without it.\n4. Maths, step by step: write out every equation or calculation in full, explain what each symbol means, and show the working line by line with numbers.\n5. Worked examples: solve two problems from the note (or two similar ones) completely, explaining the reasoning behind each step.\n6. Connections: explain how the ideas in this note link to each other and to earlier and later topics. Show the chain of reasoning, for example: "A depends on B, which is why C follows."\n7. Real-world scenarios: two examples, one from everyday life and one from Nigeria (markets, transport, food prices or government policy), explained using the economics.\n8. Business decisions: two problems a business owner might face, showing how this concept guides the decision and what the trade-offs are.\n9. Common mistakes: the errors students usually make on this topic, and how to avoid them.\n10. Check yourself: five questions of increasing difficulty, then full answers with explanations.\n11. Summary: a short recap of the main ideas and how they connect.\n\nUse clear headings, short paragraphs and simple language. Speak as if teaching a class, and pause to check understanding where it helps. If something in the note is unclear or missing, say so rather than guessing.\n\n=== MY NOTE ===\n`+P.chunks.map(c=>`[Page ${c.page}] ${c.text}`).join("\n\n").slice(0,60000);
-  let gemFull=null;
-  getDoc(D("mat_text/"+matId)).then(sn=>{if(sn.exists())gemFull=gemPrompt(sn.data())}).catch(()=>{});
+  const gemPrompt=(P,preset)=>(GEM_PRESETS[preset]||GEM_PRESETS.lecturer).head(P.course||"",P.title)+P.chunks.map(c=>`[Page ${c.page}] ${c.text}`).join("\n\n").slice(0,60000);
+  let gemFull=null,gemP=null;
+  getDoc(D("mat_text/"+matId)).then(sn=>{if(sn.exists()){gemP=sn.data();gemFull=gemPrompt(gemP,$("gpreset")?$("gpreset").value:"lecturer")}}).catch(()=>{});
   const gemLinks='<a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;max-width:none">Open Gemini</a>'+
     '<a class="btn n" href="intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end" style="display:block;text-align:center;text-decoration:none;max-width:none;margin-top:6px">Open ChatGPT</a>';
+  $("gpreset").onchange=()=>{if(gemP)gemFull=gemPrompt(gemP,$("gpreset").value)};
   $("tgem").onclick=async()=>{
     const msg=$("tgmsg");
     if(!gemFull){msg.innerHTML='<p class="sub">Still loading the note. Try again in a second.</p>';return}
@@ -1067,6 +1070,15 @@ async function refreshOwnStatus(){
     chip.classList.toggle("ok",st==="approved");
   }catch(e){}
 }
+
+
+/* ===== Prompt styles for "Ask another AI" ===== */
+const GEM_PRESETS={
+  lecturer:{label:"Lecturer explanation",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". Please teach it to me the way an excellent lecturer would in a live class, so that I understand it fully and do not just memorise it.\n\nStructure your answer like this:\n1. Big picture: why this topic matters and where it fits in the course. Name the topics that come before it and the ones that come after it.\n2. Building blocks: define every key term in plain language, with a one-line everyday example for each.\n3. Lecture-style explanation: go through the ideas one at a time, from first principles. For each idea, explain what it means, why it works, and what would happen without it.\n4. Maths, step by step: write out every equation or calculation in full, explain what each symbol means, and show the working line by line with numbers.\n5. Worked examples: solve two problems from the note (or two similar ones) completely, explaining the reasoning behind each step.\n6. Connections: explain how the ideas in this note link to each other and to earlier and later topics. Show the chain of reasoning, for example: "A depends on B, which is why C follows."\n7. Real-world scenarios: two examples, one from everyday life and one from Nigeria (markets, transport, food prices or government policy), explained using the economics.\n8. Business decisions: two problems a business owner might face, showing how this concept guides the decision and what the trade-offs are.\n9. Common mistakes: the errors students usually make on this topic, and how to avoid them.\n10. Check yourself: five questions of increasing difficulty, then full answers with explanations.\n11. Summary: a short recap of the main ideas and how they connect.\n\nUse clear headings, short paragraphs and simple language. Speak as if teaching a class, and pause to check understanding where it helps. If something in the note is unclear or missing, say so rather than guessing.\n\n=== MY NOTE ===\n`},
+  revision:{label:"Exam revision",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". I have an exam on this topic. Give me exam revision in this order:\n1. The 6 to 8 points I must memorise.\n2. Five likely exam questions with full model answers.\n3. The common traps students fall into, and how to avoid them.\n4. A 10-minute revision plan.\nKeep it clear and well structured.\n\n=== MY NOTE ===\n`},
+  business:{label:"Business and real-world",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". Focus on real-world and business application. Explain briefly the core theory first, then show how this concept shapes decisions made by firms, banks and government, using Nigerian examples where possible. For each decision, give worked numbers and the trade-offs involved.\n\n=== MY NOTE ===\n`},
+  summary:{label:"One-page summary",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". Give me a concise one-page summary I can revise from quickly: clear headings, the key definitions, the essential formulas with a one-line explanation each, and a 5-point recap.\n\n=== MY NOTE ===\n`}
+};
 
 function showPresent(d){
   document.getElementById("pres")?.remove();
