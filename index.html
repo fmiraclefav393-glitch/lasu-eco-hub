@@ -239,6 +239,19 @@ body.bb nav{display:none}
 #me .me-tile b{font-size:15px}
 .me-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(var(--acrgb),.14);color:var(--ac)}
 .me-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Tutor drawer: dropdown buttons ===== */
+.acc{border-radius:20px;margin-top:10px;background:var(--card);border:1px solid var(--bd);overflow:hidden}
+.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;font-weight:700;font-size:16px;color:var(--tx)}
+.acc summary::-webkit-details-marker{display:none}
+.acc-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(var(--acrgb),.16);color:var(--ac);flex-shrink:0}
+.acc-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.acc-chev{margin-left:auto;display:flex;transition:transform .25s}
+.acc-chev svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.acc[open] .acc-chev{transform:rotate(180deg)}
+.acc-body{padding:0 16px 16px}
+.app-btn{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px 14px;border-radius:18px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.app-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
 
 
@@ -556,23 +569,32 @@ function tutErr(e){
 }
 function openTutor(code,matId,item){
   const tutMsg=()=>$("tout");
-  openLB(`<div class="card" style="max-width:560px;margin:0 auto">
-    <b>AI Tutor</b>
-    <p class="sub" style="margin:4px 0 8px">${esc(code)} · ${esc(item.title)}</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${TUT_MODES.map(([k,l])=>`<button class="b n" data-tm="${k}" style="cursor:pointer">${l}</button>`).join("")}</div>
-    <textarea id="tq" rows="3" placeholder="Ask about this material, or paste your answer to check it (optional)"></textarea>
-    <button class="btn" id="tgo" style="max-width:none">Ask the tutor</button>
-    <div id="tout" style="margin-top:12px"></div>
-    <button class="btn s" id="tdrop" style="max-width:none;display:none">Drop to Study Room</button>
-    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)">
-      <b>Ask another AI</b>
-      <p class="sub" style="margin:4px 0 8px">Sends your full note with a study prompt to Gemini or ChatGPT, ready to send.</p>
-      <select id="gpreset" style="margin:0 0 8px"><option value="lecturer">Lecturer explanation</option><option value="revision">Exam revision</option><option value="business">Business and real-world</option><option value="summary">One-page summary</option></select>
-      <p class="sub" style="margin:0 0 8px">Notes with diagrams or charts: tap Open, download the original PDF, and attach it in Gemini or ChatGPT with the + button. The AI can read the images in the original file.</p>
-      <button class="btn n" id="tgem" style="max-width:none">Ask another AI</button>
-      <div id="tgmsg" style="margin-top:8px"></div>
-    </div>
-    <p class="sub" style="margin-top:10px">AI can make mistakes. Check against your lecturer’s notes.</p>
+  openLB(`<div class="card" style="max-width:560px;margin:0 auto;padding:18px">
+    <b style="font-size:18px">${esc(item.title)}</b>
+    <p class="sub" style="margin:4px 0 6px">${esc(code)}</p>
+    <details class="acc" open>
+      <summary><span class="acc-ic">${AI_TUTOR_ICON}</span><span>AI Tutor</span><span class="acc-chev">${CHEV_ICON}</span></summary>
+      <div class="acc-body">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${TUT_MODES.map(([k,l])=>`<button class="b n" data-tm="${k}" style="cursor:pointer">${l}</button>`).join("")}</div>
+        <textarea id="tq" rows="3" placeholder="Ask about this material, or paste your answer to check it (optional)" style="margin-top:10px"></textarea>
+        <button class="btn" id="tgo" style="max-width:none">Ask the tutor</button>
+        <div id="tout" style="margin-top:12px"></div>
+        <button class="btn s" id="tdrop" style="max-width:none;display:none;margin-top:10px">Drop to Study Room</button>
+      </div>
+    </details>
+    <details class="acc">
+      <summary><span class="acc-ic">${SEND_ICON}</span><span>Ask another AI</span><span class="acc-chev">${CHEV_ICON}</span></summary>
+      <div class="acc-body">
+        <p class="sub" style="margin:0 0 8px">Sends your full note with a study prompt, ready to send.</p>
+        <select id="gpreset" style="margin:0 0 8px"><option value="lecturer">Lecturer explanation</option><option value="revision">Exam revision</option><option value="business">Business and real-world</option><option value="summary">One-page summary</option></select>
+        <p class="sub" style="margin:0 0 8px">Notes with diagrams or charts: download the original PDF and attach it in the app with the + button. The AI can read the images in the original file.</p>
+        <button class="btn" id="tgem" style="max-width:none">Send note with prompt</button>
+        <div id="tgmsg" style="margin-top:8px"></div>
+        <a class="app-btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">${GEM_ICON}<span>Open Gemini</span></a>
+        <a class="app-btn" href="intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end">${GPT_ICON}<span>Open ChatGPT</span></a>
+      </div>
+    </details>
+    <p class="sub" style="margin-top:12px">AI can make mistakes. Check against your lecturer’s notes.</p>
   </div>`);
   let mode="explain",last="";
   const setMode=k=>{mode=k;document.querySelectorAll("[data-tm]").forEach(b=>b.style.background=b.dataset.tm===k?"rgba(var(--acrgb),.2)":"none")};
@@ -606,9 +628,9 @@ function openTutor(code,matId,item){
     }
     try{
       await navigator.clipboard.writeText(gemFull);
-      msg.innerHTML='<p class="sub" style="color:var(--ok)">Note copied. Open an AI app and paste it in.</p>'+gemLinks;
+      msg.innerHTML='<p class="sub" style="color:var(--ok)">Note copied. Open an AI app and paste it in.</p>';
     }catch(err){
-      msg.innerHTML='<p class="sub">Your phone blocked automatic copy. Tap the box, select all, and copy:</p><textarea readonly rows="5" id="tgtxt" style="font-size:13px">'+esc(gemFull.slice(0,20000))+'</textarea>'+gemLinks;
+      msg.innerHTML='<p class="sub">Your phone blocked automatic copy. Tap the box, select all, and copy:</p><textarea readonly rows="5" id="tgtxt" style="font-size:13px">'+esc(gemFull.slice(0,20000))+'</textarea>';
       $("tgtxt").onclick=()=>$("tgtxt").select();
     }
   };
@@ -1079,6 +1101,14 @@ const GEM_PRESETS={
   business:{label:"Business and real-world",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". Focus on real-world and business application. Explain briefly the core theory first, then show how this concept shapes decisions made by firms, banks and government, using Nigerian examples where possible. For each decision, give worked numbers and the trade-offs involved.\n\n=== MY NOTE ===\n`},
   summary:{label:"One-page summary",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". Give me a concise one-page summary I can revise from quickly: clear headings, the key definitions, the essential formulas with a one-line explanation each, and a 5-point recap.\n\n=== MY NOTE ===\n`}
 };
+
+
+/* ===== Tutor drawer icons ===== */
+const AI_TUTOR_ICON='<svg viewBox="0 0 24 24"><path d="M3 6c3-1.5 6-1.5 9 1 3-2.5 6-2.5 9-1v12c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 7v12"/></svg>';
+const SEND_ICON='<svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>';
+const CHEV_ICON='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+const GEM_ICON='<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M12 2c.8 6.2 3.8 9.2 10 10-6.2.8-9.2 3.8-10 10-.8-6.2-3.8-9.2-10-10 6.2-.8 9.2-3.8 10-10z"/></svg>';
+const GPT_ICON='<svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></svg>';
 
 function showPresent(d){
   document.getElementById("pres")?.remove();
