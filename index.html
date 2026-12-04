@@ -3,7 +3,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>300L Economics Class Hub</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
 <script>try{var n=navigator,L=localStorage.getItem("lite");if(L==="1"||(L===null&&((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))))document.documentElement.classList.add("lite")}catch(e){}try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f6b3f">
@@ -205,7 +205,34 @@ body.bb nav{display:none}
 .hnote{margin-top:8px;font-size:13px;color:var(--tx)}
 .hby{margin-top:6px;font-size:12px;color:var(--mu)}
 @media(prefers-reduced-motion:reduce){.hlive i{animation:none}}
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script></head><body>
+
+/* ===== Me: ID card and attendance ===== */
+.idc{position:relative;border-radius:22px;padding:16px;margin-bottom:4px;background:linear-gradient(160deg,rgba(var(--acrgb),.22),rgba(var(--acrgb),.04)),var(--card);border:1px solid rgba(212,169,60,.6);box-shadow:0 14px 34px rgba(0,0,0,.18);overflow:hidden}
+.idc::before{content:"";position:absolute;inset:6px;border:1px solid rgba(212,169,60,.22);border-radius:17px;pointer-events:none}
+.idc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.idc-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+.idc-chip{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--bd);color:var(--mu);white-space:nowrap}
+.idc-chip.ok{border-color:rgba(212,169,60,.8);color:#b8862b}
+.idc-main{display:flex;gap:12px;align-items:center;margin-top:12px}
+.idc-init{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:600;font-size:54px;line-height:1;min-width:64px;background:linear-gradient(135deg,#fff3b0 0%,#d4a93c 40%,#f6e27a 55%,#b8862b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(212,169,60,.35))}
+.idc-info{flex:1;min-width:0}
+.idc-name{font-weight:700;font-size:16px;color:var(--tx);word-break:break-word}
+.idc-call{font-size:12px;color:var(--mu);margin-top:2px}
+.idc-mat{font-size:13px;font-weight:700;color:var(--tx);margin-top:6px;letter-spacing:.06em}
+.idc-qr{width:76px;height:76px;background:#fff;border-radius:10px;padding:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.idc-qr img,.idc-qr canvas{width:68px!important;height:68px!important}
+.idc-foot{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:14px;padding-top:10px;border-top:1px dashed var(--bd)}
+.att{border-radius:22px;padding:16px;background:var(--card);border:1px solid var(--bd)}
+.att-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.att-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+.att-big{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:600;font-size:56px;line-height:1.1;margin-top:4px;background:linear-gradient(135deg,#fff3b0 0%,#d4a93c 45%,#f6e27a 60%,#b8862b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.att-hexes{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;justify-content:center}
+.hx{text-align:center}
+.hx-shape{position:relative;width:64px;height:72px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:rgba(var(--acrgb),.14);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.hx-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#f6e27a,#d4a93c)}
+.hx-shape span{position:relative;font-weight:700;font-size:13px;color:var(--tx);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.hx small{display:block;font-size:11px;color:var(--mu);margin-top:4px}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
 
 
 <div id="splash"><img id="logo" alt=""><h2 id="spn"></h2><p id="spt"></p><div class="bar"><i></i></div></div>
@@ -656,6 +683,7 @@ function savePerson(name,matric,full){
     localStorage.setItem("gname",name.slice(0,40));
     localStorage.setItem("gmat",matric||"");
     if(full)localStorage.setItem("gfull",full.slice(0,80));
+    if(!localStorage.getItem("gjoined"))localStorage.setItem("gjoined",String(Date.now()));
   }catch(e){}
   greet();fillMe();showHello();
 }
@@ -861,14 +889,6 @@ function goTab(t){
   const btn=document.querySelector('nav button[data-t="'+t+'"]');
   if(btn)btn.click();
 }
-function renderMe(){
-  const n=gname()||"Student";
-  let mt="";try{mt=localStorage.getItem("gmat")||""}catch(e){}
-  const items=[["pl","My plan","Tasks and reminders for today or tomorrow"],["dl","Deadlines","Tests and assignments"],["po","Rep poster","For course reps"],["sr","Study room","Tonight’s shared room"]];
-  $("me").innerHTML=`<div class="card" style="cursor:default"><b>${esc(n)}</b><div class="sub" style="margin-top:4px">${mt?esc(mt):"Matric number not set"}</div></div>`+
-    items.map(([k,t,d])=>`<button class="card" data-mt="${k}" style="margin-top:10px"><b>${t}</b><div class="sub" style="margin-top:4px">${d}</div></button>`).join("");
-  $("me").querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>goTab(b.dataset.mt));
-}
 
 
 /* ===== Today summary card ===== */
@@ -936,6 +956,88 @@ function openHolding(){
     ${list.length?cards:'<div class="card"><p class="sub">No classes are holding today.</p></div>'}
   </div>`);
   $("hback").onclick=closeLB;
+}
+
+
+/* ===== Me: ID card, QR and attendance ===== */
+function initialsOf(full){
+  const w=(full||"").trim().split(/\s+/).filter(Boolean);
+  if(!w.length)return "";
+  return (w[0][0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase();
+}
+function idCardHTML(){
+  let name="",mat="";
+  try{name=localStorage.getItem("gfull")||"";mat=localStorage.getItem("gmat")||""}catch(e){}
+  const call=gname()||"";
+  const r=roster.find(x=>x.matric===mat);
+  const ok=!!r&&r.status==="approved";
+  const status=!mat?"Not registered":ok?"Approved":r?"Pending approval":"Not yet registered";
+  return `<div class="idc">
+    <div class="idc-top"><span class="idc-label">300L Economics · Class Hub</span><span class="idc-chip ${ok?"ok":""}">${esc(status)}</span></div>
+    <div class="idc-main">
+      <div class="idc-init">${esc(initialsOf(name)||"•")}</div>
+      <div class="idc-info">
+        <div class="idc-name">${esc(name||call||"Student")}</div>
+        <div class="idc-call">${call?"Called "+esc(call):""}</div>
+        <div class="idc-mat">${esc(mat||"Matric not set")}</div>
+      </div>
+      <div class="idc-qr" id="idcQR"></div>
+    </div>
+    <div class="idc-foot"><span>Economics · 300 Level</span><span>2026 / 2027</span></div>
+  </div>`;
+}
+function drawQR(){
+  const el=$("idcQR");
+  if(!el||typeof QRCode==="undefined")return;
+  let mat="";try{mat=localStorage.getItem("gmat")||""}catch(e){}
+  if(!mat)return;
+  el.innerHTML="";
+  new QRCode(el,{text:mat,width:76,height:76,colorDark:"#0b1410",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+}
+async function loadAttendance(){
+  const box=$("attbox");
+  if(!box||!db)return;
+  let mat="",joined=0;
+  try{mat=localStorage.getItem("gmat")||"";joined=+(localStorage.getItem("gjoined")||0)}catch(e){}
+  if(!mat){box.innerHTML='<div class="card"><p class="sub">Register to see your attendance.</p></div>';return}
+  try{
+    const codes=new Set(COURSES.map(c=>c[0]));
+    const [ss,as]=await Promise.all([
+      getDocs(collection(db,"sessions")),
+      getDocs(query(collection(db,"att"),where("matric","==",mat)))
+    ]);
+    const attended=new Set();
+    as.forEach(d=>attended.add(d.data().sid||d.id.split("_")[0]));
+    const held=[];
+    ss.forEach(d=>{
+      const x=d.data();
+      if(codes.has(x.course)&&(!joined||(x.t||0)>=joined))held.push({id:d.id,course:x.course});
+    });
+    const total=held.length,got=held.filter(h=>attended.has(h.id)).length;
+    const pct=total?Math.round(got/total*100):null;
+    const byC={};
+    held.forEach(h=>{byC[h.course]=byC[h.course]||{n:0,a:0};byC[h.course].n++;if(attended.has(h.id))byC[h.course].a++});
+    const hexes=Object.entries(byC).map(([c,v])=>{
+      const p=Math.round(v.a/v.n*100);
+      return `<div class="hx" title="${esc(c)}: ${v.a} of ${v.n}"><div class="hx-shape"><div class="hx-fill" style="height:${p}%"></div><span>${p}%</span></div><small>${esc(c)}</small></div>`;
+    }).join("");
+    box.innerHTML=`<div class="att">
+      <div class="att-head"><span class="att-label">Attendance</span><span class="sub">${got} of ${total} sessions</span></div>
+      <div class="att-big">${pct==null?"—":pct+"%"}</div>
+      <div class="att-hexes">${hexes||'<p class="sub">No sessions held yet for your courses.</p>'}</div>
+    </div>`;
+  }catch(e){
+    box.innerHTML='<div class="card"><p class="sub">Couldn’t load attendance. Check your connection and reopen the Me tab.</p></div>';
+  }
+}
+function renderMe(){
+  const items=[["pl","My plan","Tasks and reminders for today or tomorrow"],["dl","Deadlines","Tests and assignments"],["po","Rep poster","For course reps"],["sr","Study room","Tonight’s shared room"]];
+  $("me").innerHTML=idCardHTML()+
+    '<div id="attbox" style="margin-top:14px"><div class="card"><p class="sub">Loading your attendance…</p></div></div>'+
+    items.map(([k,t,d])=>`<button class="card" data-mt="${k}" style="margin-top:10px"><b>${t}</b><div class="sub" style="margin-top:4px">${d}</div></button>`).join("");
+  $("me").querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>goTab(b.dataset.mt));
+  drawQR();
+  loadAttendance();
 }
 
 function showPresent(d){
