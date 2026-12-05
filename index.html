@@ -588,10 +588,9 @@ function openTutor(code,matId,item){
         <p class="sub" style="margin:0 0 8px">Sends your full note with a study prompt, ready to send.</p>
         <select id="gpreset" style="margin:0 0 8px"><option value="lecturer">Lecturer explanation</option><option value="revision">Exam revision</option><option value="business">Business and real-world</option><option value="summary">One-page summary</option></select>
         <p class="sub" style="margin:0 0 8px">Notes with diagrams or charts: download the original PDF and attach it in the app with the + button. The AI can read the images in the original file.</p>
-        <button class="btn" id="tgem" style="max-width:none">Send note with prompt</button>
-        <div id="tgmsg" style="margin-top:8px"></div>
-        <a class="app-btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">${GEM_ICON}<span>Open Gemini</span></a>
-        <a class="app-btn" href="intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end">${GPT_ICON}<span>Open ChatGPT</span></a>
+        <button class="app-btn" id="gemBtn" style="cursor:pointer">${GEM_ICON}<span>Open Gemini</span></button>
+        <button class="app-btn" id="gptBtn" style="cursor:pointer">${GPT_ICON}<span>Open ChatGPT</span></button>
+        <p class="sub" id="gmsg" style="margin:8px 0 0"></p>
       </div>
     </details>
     <p class="sub" style="margin-top:12px">AI can make mistakes. Check against your lecturer’s notes.</p>
@@ -616,24 +615,23 @@ function openTutor(code,matId,item){
   const gemLinks='<a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;max-width:none">Open Gemini</a>'+
     '<a class="btn n" href="intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end" style="display:block;text-align:center;text-decoration:none;max-width:none;margin-top:6px">Open ChatGPT</a>';
   $("gpreset").onchange=()=>{if(gemP)gemFull=gemPrompt(gemP,$("gpreset").value)};
-  $("tgem").onclick=async()=>{
-    const msg=$("tgmsg");
-    if(!gemFull){msg.innerHTML='<p class="sub">Still loading the note. Try again in a second.</p>';return}
+  const sendNote=(url,isIntent)=>{
+    if(!gemFull){$("gmsg").textContent="Still loading the note. Try again in a second.";return}
+    const fallback=()=>{
+      try{navigator.clipboard.writeText(gemFull)}catch(e){}
+      $("gmsg").textContent="Prompt copied. Paste it into the chat box.";
+      if(isIntent)location.href=url;else window.open(url,"_blank","noopener");
+    };
     if(navigator.share){
-      try{
-        await navigator.share({title:code+" note",text:gemFull});
-        msg.innerHTML='<p class="sub">Pick Gemini or ChatGPT in the share menu, then tap send.</p>';
-        return;
-      }catch(e){if(e&&e.name==="AbortError")return}
+      navigator.share({text:gemFull})
+        .then(()=>{$("gmsg").textContent="Pick the app in the share menu. Your prompt will appear in the chat box."})
+        .catch(e=>{if(e&&e.name==="AbortError")return;fallback()});
+      return;
     }
-    try{
-      await navigator.clipboard.writeText(gemFull);
-      msg.innerHTML='<p class="sub" style="color:var(--ok)">Note copied. Open an AI app and paste it in.</p>';
-    }catch(err){
-      msg.innerHTML='<p class="sub">Your phone blocked automatic copy. Tap the box, select all, and copy:</p><textarea readonly rows="5" id="tgtxt" style="font-size:13px">'+esc(gemFull.slice(0,20000))+'</textarea>';
-      $("tgtxt").onclick=()=>$("tgtxt").select();
-    }
+    fallback();
   };
+  $("gemBtn").onclick=()=>sendNote("https://gemini.google.com/app",false);
+  $("gptBtn").onclick=()=>sendNote("intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end",true);
   $("tdrop").onclick=async()=>{
     const b=$("tdrop");
     try{
