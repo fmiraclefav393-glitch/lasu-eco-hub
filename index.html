@@ -1209,9 +1209,22 @@ function startPending(){
     setTimeout(startPending,4000);
   });
 }
+function ampmPick(prefix,mins){
+  const has=mins!=null;
+  const h24=has?Math.floor(mins/60):null,mi=has?mins%60:null;
+  const h12=has?((h24%12)||12):null,ap=has?(h24<12?"AM":"PM"):"AM";
+  const hours='<option value="">--</option>'+Array.from({length:12},(_,i)=>i+1).map(h=>`<option value="${h}"${h===h12?" selected":""}>${h}</option>`).join("");
+  let ms=Array.from({length:12},(_,i)=>i*5);
+  if(has&&ms.indexOf(mi)<0){ms.push(mi);ms.sort((x,y)=>x-y)}
+  const mopts='<option value="">--</option>'+ms.map(m=>`<option value="${m}"${has&&m===mi?" selected":""}>${String(m).padStart(2,"0")}</option>`).join("");
+  return `<div style="display:flex;gap:6px;flex:1;min-width:0">`+
+    `<select data-f="${prefix}h" style="flex:1;min-width:0;padding-left:10px;padding-right:10px">${hours}</select>`+
+    `<select data-f="${prefix}m" style="flex:1;min-width:0;padding-left:10px;padding-right:10px">${mopts}</select>`+
+    `<select data-f="${prefix}a" style="flex:1;min-width:0;padding-left:10px;padding-right:10px"><option value="AM"${ap==="AM"?" selected":""}>AM</option><option value="PM"${ap==="PM"?" selected":""}>PM</option></select></div>`;
+}
 function timeText(e){
   if(e.st==null)return "No time";
-  return hm(e.st)+(e.en!=null?" – "+hm(e.en):"");
+  return fmt12(hm(e.st))+(e.en!=null?" – "+fmt12(hm(e.en)):"");
 }
 function drawPending(){
   const el=$("pendbox");if(!el)return;
@@ -1236,10 +1249,7 @@ function drawPending(){
               <option value="c"${e.kind==="c"?" selected":""}>Cancelled</option>
             </select>
             <input type="date" data-f="date" value="${esc(e.date||"")}">
-            <div style="display:flex;gap:8px">
-              <input type="time" data-f="st" value="${e.st!=null?hm(e.st):""}" style="flex:1">
-              <input type="time" data-f="en" value="${e.en!=null?hm(e.en):""}" style="flex:1">
-            </div>
+            ${ampmPick("st",e.st)}${ampmPick("en",e.en)}
             <input data-f="note" value="${esc(e.note||"")}" placeholder="Lecturer or note">
             ${e.warn&&e.warn.length?`<div class="sub" style="color:#b8862b">Check: ${esc(e.warn.join("; "))}</div>`:""}
           </div></details>`;
@@ -1267,10 +1277,16 @@ async function addPending(){
 function readBatch(id){
   const root=document.querySelector('[data-pbatch="'+id+'"]');
   if(!root)return null;
-  const toMin=t=>{if(!t)return null;const [h,m]=t.split(":").map(Number);return h*60+m};
+  const fromSel=(el,pre)=>{
+    const g=f=>el.querySelector('[data-f="'+f+'"]').value;
+    const h=g(pre+"h"),m=g(pre+"m"),ap=g(pre+"a");
+    if(h===""||m==="")return null;
+    let hh=(+h)%12;if(ap==="PM")hh+=12;
+    return hh*60+(+m);
+  };
   return [...root.querySelectorAll("[data-ent]")].map(el=>{
     const g=f=>el.querySelector('[data-f="'+f+'"]').value;
-    return {course:g("course"),kind:g("kind"),date:g("date"),st:toMin(g("st")),en:toMin(g("en")),note:g("note").trim(),warn:[]};
+    return {course:g("course"),kind:g("kind"),date:g("date"),st:fromSel(el,"st"),en:fromSel(el,"en"),note:g("note").trim(),warn:[]};
   });
 }
 async function approvePending(id){
