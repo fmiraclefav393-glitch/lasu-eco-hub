@@ -1204,26 +1204,46 @@ function startPending(){
     drawPending();
   },()=>{});
 }
+function timeText(e){
+  if(e.st==null)return "No time";
+  return hm(e.st)+(e.en!=null?" – "+hm(e.en):"");
+}
 function drawPending(){
   const el=$("pendbox");if(!el)return;
   const key=JSON.stringify(pendList);
   if(key===pendKey&&el.dataset.ok)return;
   pendKey=key;el.dataset.ok="1";
-  el.innerHTML=pendList.length
-    ?`<b>Pending updates (${pendList.length})</b>`+pendList.map(p=>{
-        const es=p.entries||[];
-        return `<div class="card" style="margin-top:8px"><b>Pasted update</b> <span class="sub">· ${es.length} class${es.length===1?"":"es"}</span>
-          ${es.map(e=>`<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd)">
-            <b>${esc(e.course)}</b> · ${esc(PKL[e.kind]||"Holding")} · ${esc(e.date||"no date")}
-            <div class="sub" style="margin-top:3px">${e.st!=null?esc(hm(e.st))+(e.en!=null?" – "+esc(hm(e.en)):""):"No time"}${e.note?" · "+esc(e.note):""}</div>
-            ${e.warn&&e.warn.length?`<div class="sub" style="color:#b8862b;margin-top:3px">Check: ${esc(e.warn.join("; "))}</div>`:""}
-          </div>`).join("")}
-          <div style="display:flex;gap:8px;margin-top:12px">
-            <button class="btn" data-pap="${esc(p.id)}" style="flex:1;max-width:none">Approve all</button>
-            <button class="btn n" data-prej="${esc(p.id)}" style="flex:1;max-width:none">Reject</button>
-          </div></div>`;
-      }).join("")
-    :'<p class="sub" style="margin-top:8px">No pending updates.</p>';
+  if(!pendList.length){el.innerHTML='<p class="sub" style="margin-top:8px">No pending updates.</p>';return}
+  el.innerHTML=`<b style="font-size:16px">Class update review</b>`+pendList.map(p=>{
+    const es=p.entries||[];
+    return `<div class="card" data-pbatch="${esc(p.id)}" style="margin-top:10px">
+      <div class="sub">${es.length} class${es.length===1?"":"es"} found. Check each one, edit anything wrong, then approve.</div>
+      ${es.map((e,i)=>{
+        const opts=COURSES.map(c=>`<option value="${esc(c[0])}"${c[0]===e.course?" selected":""}>${esc(c[0])} · ${esc(c[1])}</option>`).join("")
+          +(COURSES.some(c=>c[0]===e.course)?"":`<option value="${esc(e.course)}" selected>${esc(e.course)}</option>`);
+        return `<details class="acc" data-ent style="margin-top:8px"${i===0?" open":""}>
+          <summary><span style="flex:1;min-width:0"><b>${esc(e.course)}</b> · ${esc(PKL[e.kind]||"Holding")}<br><span class="sub">${esc(e.date||"no date")} · ${esc(timeText(e))}</span></span><span class="acc-chev">${CHEV_ICON}</span></summary>
+          <div class="acc-body" style="display:grid;gap:8px">
+            <select data-f="course">${opts}</select>
+            <select data-f="kind">
+              <option value="h"${e.kind==="h"?" selected":""}>Holding</option>
+              <option value="m"${e.kind==="m"?" selected":""}>Moved</option>
+              <option value="c"${e.kind==="c"?" selected":""}>Cancelled</option>
+            </select>
+            <input type="date" data-f="date" value="${esc(e.date||"")}">
+            <div style="display:flex;gap:8px">
+              <input type="time" data-f="st" value="${e.st!=null?hm(e.st):""}" style="flex:1">
+              <input type="time" data-f="en" value="${e.en!=null?hm(e.en):""}" style="flex:1">
+            </div>
+            <input data-f="note" value="${esc(e.note||"")}" placeholder="Lecturer or note">
+            ${e.warn&&e.warn.length?`<div class="sub" style="color:#b8862b">Check: ${esc(e.warn.join("; "))}</div>`:""}
+          </div></details>`;
+      }).join("")}
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" data-pap="${esc(p.id)}" style="flex:1;max-width:none">Approve all</button>
+        <button class="btn n" data-prej="${esc(p.id)}" style="flex:1;max-width:none">Reject</button>
+      </div></div>`;
+  }).join("");
 }
 async function addPending(){
   const m=$("prep").value.trim(),msg=$("pm1");
@@ -1239,20 +1259,31 @@ async function addPending(){
     msg.textContent=e.code==="permission-denied"?"Add the pending rule in Firestore first (see the project log).":"Couldn’t save ("+(e.code||e.message)+").";
   }
 }
+function readBatch(id){
+  const root=document.querySelector('[data-pbatch="'+id+'"]');
+  if(!root)return null;
+  const toMin=t=>{if(!t)return null;const [h,m]=t.split(":").map(Number);return h*60+m};
+  return [...root.querySelectorAll("[data-ent]")].map(el=>{
+    const g=f=>el.querySelector('[data-f="'+f+'"]').value;
+    return {course:g("course"),kind:g("kind"),date:g("date"),st:toMin(g("st")),en:toMin(g("en")),note:g("note").trim(),warn:[]};
+  });
+}
 async function approvePending(id){
   const p=pendList.find(x=>x.id===id);if(!p)return;
+  const entries=readBatch(id)||(p.entries||[]);
   const upd={};
-  (p.entries||[]).forEach(e=>{
+  entries.forEach(e=>{
     if(!e.date||!e.course)return;
     const val={kind:e.kind,by:"Class rep",t:Date.now()};
     if(e.kind!=="c"&&e.st!=null){val.st=hm(e.st);val.en=e.en!=null?hm(e.en):""}
     if(e.note)val.note=e.note;
     upd[e.course.replace(/\s/g,"")+"_"+e.date]=val;
   });
-  if(!Object.keys(upd).length){window.alert("Nothing to publish.");return}
+  if(!Object.keys(upd).length){window.alert("Nothing to publish. Check the dates.");return}
   try{
     await setDoc(D("config/board"),upd,{merge:true});
     await deleteDoc(D("pending/"+id));
+    window.alert(Object.keys(upd).length+" update(s) published.");
   }catch(e){window.alert("Could not publish: "+(e.code||e.message))}
 }
 document.addEventListener("click",e=>{
