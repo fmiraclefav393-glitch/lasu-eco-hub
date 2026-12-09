@@ -252,6 +252,13 @@ body.bb nav{display:none}
 .acc-body{padding:0 16px 16px}
 .app-btn{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px 14px;border-radius:18px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
 .app-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* ===== Install banner ===== */
+#inst{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;z-index:150;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:18px;background:var(--card);border:1px solid rgba(var(--acrgb),.5);box-shadow:0 12px 30px rgba(0,0,0,.18);width:min(520px,calc(100% - 24px));font-size:14px;color:var(--tx)}
+#inst[hidden]{display:none}
+#instTxt{flex:1;line-height:1.35}
+#instBtn{padding:9px 16px;border-radius:999px;border:0;background:var(--ac);color:var(--card);font-weight:700;cursor:pointer;white-space:nowrap}
+#instX{background:none;border:0;color:var(--mu);font-size:16px;cursor:pointer;padding:4px}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
 
 
@@ -413,7 +420,7 @@ function greet(){
 }
 if($("greet"))$("greet").onclick=openNamePicker;
 greet();setInterval(greet,60000);
-setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();showHello()},0);
+setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();showHello();setupInstall()},0);
 
 let srDoc=null,srUnsub=null,srDay="",srMsg="";
 function srOpenNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=510&&m<600}
@@ -1107,6 +1114,32 @@ const SEND_ICON='<svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0
 const CHEV_ICON='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 const GEM_ICON='<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M12 2c.8 6.2 3.8 9.2 10 10-6.2.8-9.2 3.8-10 10-.8-6.2-3.8-9.2-10-10 6.2-.8 9.2-3.8 10-10z"/></svg>';
 const GPT_ICON='<svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></svg>';
+
+
+/* ===== Install banner for new users ===== */
+let deferredInstall=null;
+function setupInstall(){
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(standalone)return;
+  const bar=document.createElement("div");
+  bar.id="inst";bar.hidden=true;
+  bar.innerHTML='<span id="instTxt">Install the app for quick access</span><button id="instBtn">Install</button><button id="instX" aria-label="Close">✕</button>';
+  document.body.appendChild(bar);
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;bar.hidden=false});
+  window.addEventListener("appinstalled",()=>{bar.hidden=true;deferredInstall=null});
+  $("instBtn").onclick=async()=>{
+    if(deferredInstall){
+      deferredInstall.prompt();
+      await deferredInstall.userChoice;
+      deferredInstall=null;bar.hidden=true;
+    }else{
+      $("instTxt").textContent="Tap the Share button, then “Add to Home Screen”.";
+    }
+  };
+  $("instX").onclick=()=>{bar.hidden=true};
+  if(isIOS)bar.hidden=false;
+}
 
 function showPresent(d){
   document.getElementById("pres")?.remove();
