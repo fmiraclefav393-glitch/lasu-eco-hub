@@ -1813,7 +1813,7 @@ try{
   fbApp=initializeApp(firebaseConfig);db=getFirestore(fbApp);stor=getStorage(fbApp);fnc=getFunctions(fbApp,"us-central1");
     getDoc(D("config/ai")).then(d=>{TUTOR_KEY=(d.data()||{}).gemini||""}).catch(()=>{});
   startDL();
-  onSnapshot(D("config/board"),d=>{board=d.exists()?d.data():{};boardReady=true;if($("warn").textContent.startsWith("Still"))$("warn").hidden=true;renderStatus();if($("po")&&!$("po").hidden)renderPoster();hideSplash()},err);
+  onSnapshot(D("config/board"),d=>{board=d.exists()?d.data():{};boardReady=true;if($("warn").textContent.startsWith("Still"))$("warn").hidden=true;renderStatus();if($("tsum")&&!$("tsum").hidden)renderTodaySum();if($("po")&&!$("po").hidden)renderPoster();hideSplash()},err);
 }catch(e){warn("Setup not finished: the Firebase details in firebase-config.js are missing.");hideSplash()}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
