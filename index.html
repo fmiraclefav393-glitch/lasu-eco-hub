@@ -1197,12 +1197,17 @@ function parseUpdates(text){
     return {course:code,kind,date:date?ymd(date):"",st,en,note:lm?"Lecturer: "+lm.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):"",warn};
   });
 }
+let pendUnsub=null;
 function startPending(){
   if(!db)return;
-  onSnapshot(collection(db,"pending"),s=>{
+  if(pendUnsub)return;
+  pendUnsub=onSnapshot(collection(db,"pending"),s=>{
     pendList=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.t||0)-(b.t||0));
     drawPending();
-  },()=>{});
+  },()=>{
+    pendUnsub=null;
+    setTimeout(startPending,4000);
+  });
 }
 function timeText(e){
   if(e.st==null)return "No time";
