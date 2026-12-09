@@ -420,7 +420,7 @@ function greet(){
 }
 if($("greet"))$("greet").onclick=openNamePicker;
 greet();setInterval(greet,60000);
-setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();showHello();setupInstall()},0);
+setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();showHello();setupInstall();startPending()},0);
 
 let srDoc=null,srUnsub=null,srDay="",srMsg="";
 function srOpenNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=510&&m<600}
@@ -1141,6 +1141,129 @@ function setupInstall(){
   if(isIOS)bar.hidden=false;
 }
 
+
+/* ===== Pending updates: paste a whole update, check every class, approve once ===== */
+let pendList=[],pendKey="";
+const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const PKL={h:"Holding",c:"Cancelled",m:"Moved"};
+function toH24(h,ap){if(ap==="p")return h<12?h+12:h;if(ap==="a")return h===12?0:h;if(h>=13)return h;if(h>=1&&h<=6)return h+12;return h}
+function findTimes(str){
+  const out=[];
+  const rng=/(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*(?:-|–|—|to|till|until)\s*(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?/gi;
+  for(const m of str.matchAll(rng)){
+    const h1=+m[1],m1=m[2]?+m[2]:0,h2=+m[4],m2=m[5]?+m[5]:0;
+    if(h1>23||h2>23||m1>59||m2>59)continue;
+    const ap1=m[3]?m[3][0].toLowerCase():null,ap2=m[6]?m[6][0].toLowerCase():null;
+    const end=toH24(h2,ap2);
+    let start;
+    if(ap1)start=toH24(h1,ap1);
+    else if(ap2==="p"&&h1<12){const pm=h1===12?12:h1+12;start=pm<end?pm:h1%12}
+    else if(ap2==="a")start=h1%12;
+    else{start=toH24(h1,null);if(start>=end&&start-12>=0)start-=12}
+    const st=start*60+m1,en=end*60+m2;
+    if(en>st)out.push({st,en});
+  }
+  if(out.length)return out;
+  const one=/(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)/gi;
+  for(const m of str.matchAll(one)){const h=+m[1],mi=m[2]?+m[2]:0;if(h>12||mi>59)continue;out.push({st:toH24(h,m[3][0].toLowerCase())*60+mi,en:null})}
+  return out;
+}
+function parseUpdates(text){
+  const t=text,low=t.toLowerCase(),now=new Date();
+  const base=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);
+  let date=null,m=low.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/);
+  if(m)date=new Date(base.getFullYear(),MONN.indexOf(m[2]),+m[1],12);
+  if(!date){m=low.match(/\b(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\b/);if(m)date=new Date(base.getFullYear(),+m[2]-1,+m[1],12)}
+  if(!date&&/\btomorrow\b/.test(low)){date=new Date(base);date.setDate(date.getDate()+1)}
+  if(!date&&/\btoday\b/.test(low))date=new Date(base);
+  if(!date){const w=WDN.findIndex(x=>new RegExp("\\b"+x+"\\b").test(low));if(w>=0){date=new Date(base);date.setDate(date.getDate()+(w-date.getDay()+7)%7)}}
+  const hits=[...t.matchAll(/\b(ECO|SSC)\s?(\d{3})\b/gi)];
+  return hits.map((h,i)=>{
+    const code=(h[1]+" "+h[2]).toUpperCase(),warn=[];
+    const start=i?hits[i-1].index+hits[i-1][0].length:0;
+    const before=t.slice(start,h.index);
+    const after=t.slice(h.index+h[0].length,i+1<hits.length?hits[i+1].index:t.length);
+    const block=(before+" "+after).toLowerCase();
+    const bt=findTimes(before),tm=bt.length?bt:findTimes(after);
+    const st=tm[0]?tm[0].st:null,en=tm[0]?tm[0].en:null;
+    let kind="h";
+    if(/cancel|called off|not hold|no lecture/.test(block))kind="c";
+    else if(/\bmov|relocat|postpon|reschedul|new venue|changed/.test(block))kind="m";
+    const lecRe=/\b(mr|mrs|dr|prof|professor)\.?\s+[a-z][a-z'\-]+(?:\s+[a-z][a-z'\-]+)?/i;
+    const lm=(after.match(lecRe)||before.match(lecRe)||[])[0];
+    if(!COURSES.some(c=>c[0]===code))warn.push("course code not in your list");
+    if(!date)warn.push("date not found");
+    if(kind!=="c"&&st==null)warn.push("time not found");
+    return {course:code,kind,date:date?ymd(date):"",st,en,note:lm?"Lecturer: "+lm.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):"",warn};
+  });
+}
+function startPending(){
+  if(!db)return;
+  onSnapshot(collection(db,"pending"),s=>{
+    pendList=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.t||0)-(b.t||0));
+    drawPending();
+  },()=>{});
+}
+function drawPending(){
+  const el=$("pendbox");if(!el)return;
+  const key=JSON.stringify(pendList);
+  if(key===pendKey&&el.dataset.ok)return;
+  pendKey=key;el.dataset.ok="1";
+  el.innerHTML=pendList.length
+    ?`<b>Pending updates (${pendList.length})</b>`+pendList.map(p=>{
+        const es=p.entries||[];
+        return `<div class="card" style="margin-top:8px"><b>Pasted update</b> <span class="sub">· ${es.length} class${es.length===1?"":"es"}</span>
+          ${es.map(e=>`<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd)">
+            <b>${esc(e.course)}</b> · ${esc(PKL[e.kind]||"Holding")} · ${esc(e.date||"no date")}
+            <div class="sub" style="margin-top:3px">${e.st!=null?esc(hm(e.st))+(e.en!=null?" – "+esc(hm(e.en)):""):"No time"}${e.note?" · "+esc(e.note):""}</div>
+            ${e.warn&&e.warn.length?`<div class="sub" style="color:#b8862b;margin-top:3px">Check: ${esc(e.warn.join("; "))}</div>`:""}
+          </div>`).join("")}
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn" data-pap="${esc(p.id)}" style="flex:1;max-width:none">Approve all</button>
+            <button class="btn n" data-prej="${esc(p.id)}" style="flex:1;max-width:none">Reject</button>
+          </div></div>`;
+      }).join("")
+    :'<p class="sub" style="margin-top:8px">No pending updates.</p>';
+}
+async function addPending(){
+  const m=$("prep").value.trim(),msg=$("pm1");
+  if(!m){msg.textContent="Paste the class update first.";return}
+  const entries=parseUpdates(m);
+  if(!entries.length){msg.textContent="No class codes found in that message. Check it, or use the form.";return}
+  const id="p"+Date.now().toString(36);
+  try{
+    await setDoc(D("pending/"+id),{entries,raw:m.slice(0,800),t:Date.now()});
+    $("prep").value="";
+    msg.textContent=entries.length+" class"+(entries.length>1?"es":"")+" sent to pending. Check them below, then tap Approve all.";
+  }catch(e){
+    msg.textContent=e.code==="permission-denied"?"Add the pending rule in Firestore first (see the project log).":"Couldn’t save ("+(e.code||e.message)+").";
+  }
+}
+async function approvePending(id){
+  const p=pendList.find(x=>x.id===id);if(!p)return;
+  const upd={};
+  (p.entries||[]).forEach(e=>{
+    if(!e.date||!e.course)return;
+    const val={kind:e.kind,by:"Class rep",t:Date.now()};
+    if(e.kind!=="c"&&e.st!=null){val.st=hm(e.st);val.en=e.en!=null?hm(e.en):""}
+    if(e.note)val.note=e.note;
+    upd[e.course.replace(/\s/g,"")+"_"+e.date]=val;
+  });
+  if(!Object.keys(upd).length){window.alert("Nothing to publish.");return}
+  try{
+    await setDoc(D("config/board"),upd,{merge:true});
+    await deleteDoc(D("pending/"+id));
+  }catch(e){window.alert("Could not publish: "+(e.code||e.message))}
+}
+document.addEventListener("click",e=>{
+  if(!e.target||!e.target.closest)return;
+  if(e.target.id==="padd"){addPending();return}
+  const a=e.target.closest("[data-pap]"),r=e.target.closest("[data-prej]");
+  if(a)approvePending(a.dataset.pap);
+  if(r)deleteDoc(D("pending/"+r.dataset.prej));
+});
+setInterval(()=>{const po=$("po");if(po&&!po.hidden&&$("pendbox"))drawPending()},1500);
+
 function showPresent(d){
   document.getElementById("pres")?.remove();
   const cc=COURSES.find(x=>x[0]===d.course);
@@ -1416,7 +1539,7 @@ function renderPoster(){
   const posted=Object.entries(board).filter(([k])=>{const dd=k.split("_")[1];return dd&&dd>=td0}).sort((a,b)=>a[0].split("_")[1].localeCompare(b[0].split("_")[1])||a[0].localeCompare(b[0]));
   const postedCard=`<div class="card"><b>Posted updates</b>${posted.length?posted.map(([k,v])=>{const[c,dd]=k.split("_"),cc=COURSES.find(x=>x[0].replace(" ","")===c);return `<div class="row" style="margin:8px 0;font-size:14px"><span>${cc?cc[0]:c} · ${dd===td0?"Today":dd===ymd(addDays(1))?"Tomorrow":dd}<br><small>${KL[v.kind]||""}${v.st?" · "+f12(v.st)+" to "+f12(v.en):""}</small></span><span><button class="b h" style="background:none;cursor:pointer" data-ed="${esc(k)}">Edit</button> <button class="b c" style="background:none;cursor:pointer" data-del="${esc(k)}">Delete</button></span></div>`}).join(""):"<p class=sub>Nothing posted yet.</p>"}</div>`;
   el.innerHTML=`<div class="card"><b>Post class status</b>
-<div style="margin-bottom:10px"><small>Paste a rep update. The form fills in; you check it, then tap Post.</small><textarea id="prep" rows="3" placeholder="e.g. ECO 311 is cancelled tomorrow"></textarea><button class="btn" id="pparse" style="margin:6px 0 0;max-width:none">Fill in from update</button></div><select id="pc">${opts}</select>
+<div style="margin-bottom:10px"><small>Paste a rep update. The form fills in; you check it, then tap Post.</small><textarea id="prep" rows="3" placeholder="e.g. ECO 311 is cancelled tomorrow"></textarea><button class="btn" id="pparse" style="margin:6px 0 0;max-width:none">Fill in from update</button> <button class="btn n" id="padd" style="margin:6px 0 0;max-width:none">Send to pending for approval</button><div id="pendbox" style="margin-top:10px"></div></div><select id="pc">${opts}</select>
 <select id="pk"><option value="h">Class is holding</option><option value="c">Class cancelled</option><option value="m">Class moved</option></select>
 <small>Class date</small><input id="pd" type="date" min="${ymd(new Date())}" value="${pdate>=ymd(new Date())?pdate:ymd(new Date())}">
 <small>Starts</small>${tsel("pst")}
