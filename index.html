@@ -266,7 +266,7 @@ body.bb nav{display:none}
 
 /* ===== Memorise streak ===== */
 .streak{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(212,169,60,.16);border:1px solid rgba(212,169,60,.55);color:#b8862b;font-size:12px;font-weight:700;white-space:nowrap}
-.streak svg{width:14px;height:14px;fill:currentColor;flex-shrink:0}
+.streak svg{width:15px;height:15px;flex-shrink:0}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
 
 
@@ -1390,7 +1390,7 @@ async function openMemorise(ref){
     <div id="mtext" style="font-family:Georgia,serif;font-size:19px;line-height:1.6;color:var(--tx);margin-top:10px">${show()}</div>
     <div style="display:flex;gap:8px;margin-top:12px">
       <button class="btn n" id="mroll" style="flex:1;max-width:none">Another mix</button>
-      <button class="btn" id="mshare" style="flex:1;max-width:none">Share verse</button>
+      <button class="btn" id="mshare" aria-label="Share verse" title="Share verse" style="flex:0 0 56px;width:56px;max-width:56px;padding:0;display:flex;align-items:center;justify-content:center">${SHARE_ICON}</button>
     </div>
     <textarea id="mrec" rows="4" placeholder="Type the verse from memory, then tap Check" style="margin-top:12px"></textarea>
     <button class="btn" id="mcheck" style="max-width:none;margin-top:8px">Check</button>
@@ -1433,9 +1433,10 @@ function streakCount(){
   while(days.has(ymd(d))){n++;d.setDate(d.getDate()-1)}
   return n;
 }
+const SHARE_ICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
 function streakBadge(){
   const n=streakCount();
-  const cross='<svg viewBox="0 0 24 24"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg>';
+  const cross='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7.5 8.5h9"/><path d="M12 19c-3.5 0-4.5-2-4.5-4 2 0 3.5.8 4.5 2.5M12 19c3.5 0 4.5-2 4.5-4-2 0-3.5.8-4.5 2.5"/><path d="M12 14c-2.5 0-3.5-1.5-3.5-3 2 0 3.2.8 3.5 2.2M12 14c2.5 0 3.5-1.5 3.5-3-2 0-3.2.8-3.5 2.2"/></svg>';
   return `<span class="streak">${cross}${n>0?`${n} day${n===1?"":"s"} streak`:"Start your streak"}</span>`;
 }
 
