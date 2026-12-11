@@ -259,6 +259,10 @@ body.bb nav{display:none}
 #instTxt{flex:1;line-height:1.35}
 #instBtn{padding:9px 16px;border-radius:999px;border:0;background:var(--ac);color:var(--card);font-weight:700;cursor:pointer;white-space:nowrap}
 #instX{background:none;border:0;color:var(--mu);font-size:16px;cursor:pointer;padding:4px}
+
+/* ===== Verse of the day and memorising ===== */
+.mhide{display:inline-block;min-width:2.5em;text-align:center;background:rgba(var(--acrgb),.22);border-radius:6px;color:transparent;user-select:none}
+.mlevels{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
 
 
@@ -918,10 +922,12 @@ function buildBottomBar(){
   goTab("st");
 }
 function goTab(t){
+  if(t==="mem"){openMemorise();return}
   document.querySelectorAll("#bbar button").forEach(b=>b.classList.toggle("on",b.dataset.bt===t));
   ["st","at","mt","dl","po","sr","pl","me"].forEach(id=>{if($(id))$(id).hidden=true});
   $("me").hidden=t!=="me";
-  if(t==="st")renderTodaySum();
+  if(t==="st"){renderTodaySum();renderVerseCard()}
+  if($("vcard"))$("vcard").hidden=t!=="st";
   if($("tsum"))$("tsum").hidden=t!=="st";
   if(t==="me"){renderMe();return}
   const btn=document.querySelector('nav button[data-t="'+t+'"]');
@@ -1073,7 +1079,8 @@ function renderMe(){
     ["pl","My plan",'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l2.5 2.5L16 9"/></svg>'],
     ["dl","Deadlines",'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'],
     ["po","Rep poster",'<svg viewBox="0 0 24 24"><path d="M4 10v4l10 4V6L4 10z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg>'],
-    ["sr","Study room",BB_ICONS.sr]
+    ["sr","Study room",BB_ICONS.sr],
+    ["mem","Memorise",'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></svg>']
   ];
   $("me").innerHTML=idCardHTML()+
     '<div id="attbox" style="margin-top:14px"><div class="card"><p class="sub">Loading your attendance…</p></div></div>'+
@@ -1318,6 +1325,90 @@ document.addEventListener("click",e=>{
   if(r)deleteDoc(D("pending/"+r.dataset.prej));
 });
 setInterval(()=>{const po=$("po");if(po&&!po.hidden&&$("pendbox"))drawPending()},1500);
+
+
+/* ===== Verse of the day and memorising (KJV text from bible-api.com) ===== */
+const VERSE_REFS=["Philippians 2:13","Psalm 23:1","Proverbs 3:5","Isaiah 40:31","Romans 8:28","Joshua 1:9","Matthew 5:16","Psalm 46:1","Jeremiah 29:11","Philippians 4:13","1 Corinthians 13:4","Colossians 3:23","Psalm 118:24","Romans 12:12","Micah 6:8","Proverbs 16:3","Psalm 37:5","Matthew 6:33","John 3:16","Galatians 6:9","Ephesians 2:10","James 1:5","1 Peter 5:7","Psalm 27:1","Proverbs 22:6","Romans 8:38","Hebrews 11:1","Lamentations 3:22","Psalm 121:1","Matthew 11:28"];
+function verseRef(){
+  const d=new Date(),start=new Date(d.getFullYear(),0,0);
+  const doy=Math.floor((d-start)/86400000);
+  return VERSE_REFS[doy%VERSE_REFS.length];
+}
+function todayKey(){return ymd(new Date())}
+async function getVerse(ref){
+  const key="verse_"+ref;
+  try{const c=JSON.parse(localStorage.getItem(key)||"null");if(c&&c.text)return c}catch(e){}
+  const r=await fetch("https://bible-api.com/"+encodeURIComponent(ref)+"?translation=kjv");
+  if(!r.ok)throw new Error("verse");
+  const j=await r.json();
+  const v={ref:j.reference||ref,text:(j.text||"").replace(/\s+/g," ").trim()};
+  if(!v.text)throw new Error("verse");
+  try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}
+  return v;
+}
+function memDays(){try{return JSON.parse(localStorage.getItem("mem_days")||"[]")}catch(e){return []}}
+async function renderVerseCard(){
+  let el=$("vcard");
+  if(!el){el=document.createElement("div");el.id="vcard";$("st").parentNode.insertBefore(el,$("st"))}
+  const ref=verseRef();
+  el.className="card";el.style.marginBottom="14px";
+  el.innerHTML=`<div class="sub">Verse of the day</div><div id="vtext" class="sub" style="margin-top:6px">Loading…</div>
+    <button class="btn" id="vmem" style="max-width:none;margin-top:12px">Memorise this verse</button>`;
+  $("vmem").onclick=()=>openMemorise(ref);
+  try{
+    const v=await getVerse(ref),t=$("vtext");
+    if(t)t.innerHTML=`<b>${esc(v.ref)}</b><div style="margin-top:4px;font-family:Georgia,serif;font-size:17px;color:var(--tx);line-height:1.5">“${esc(v.text)}”</div>`;
+  }catch(e){const t=$("vtext");if(t)t.textContent="Verse unavailable. Check your connection and reopen the Updates tab."}
+}
+async function openMemorise(ref){
+  ref=ref||verseRef();
+  let v;
+  try{v=await getVerse(ref)}catch(e){window.alert("Could not load the verse. Check your connection.");return}
+  const words=v.text.split(" ");
+  let level=0;
+  const norm=w=>w.toLowerCase().replace(/[^a-z0-9']/g,"");
+  const show=()=>{
+    const shown=words.map((w,i)=>{
+      const hide=level===3||(level===2&&i%2===1)||(level===1&&i%3===1);
+      return hide?`<span class="mhide">${"_".repeat(Math.max(3,norm(w).length))}</span>`:esc(w);
+    }).join(" ");
+    return shown;
+  };
+  const days=memDays();
+  openLB(`<div class="card" style="max-width:560px;margin:0 auto;padding:18px">
+    <b style="font-size:18px">Memorise</b>
+    <p class="sub" style="margin:4px 0 8px">${esc(v.ref)} · Days memorised: ${days.length}</p>
+    <div id="mtext" style="font-family:Georgia,serif;font-size:19px;line-height:1.6;color:var(--tx)">${show()}</div>
+    <div class="mlevels">
+      <button class="b n" data-ml="0" style="cursor:pointer">Show all</button>
+      <button class="b n" data-ml="1" style="cursor:pointer">Hide some</button>
+      <button class="b n" data-ml="2" style="cursor:pointer">Hide more</button>
+      <button class="b n" data-ml="3" style="cursor:pointer">Hide all</button>
+    </div>
+    <textarea id="mrec" rows="4" placeholder="Type the verse from memory, then tap Check" style="margin-top:8px"></textarea>
+    <button class="btn" id="mcheck" style="max-width:none;margin-top:8px">Check</button>
+    <p class="sub" id="mres" style="margin-top:10px"></p>
+  </div>`);
+  document.querySelectorAll("[data-ml]").forEach(b=>b.onclick=()=>{
+    level=+b.dataset.ml;
+    $("mtext").innerHTML=show();
+  });
+  $("mcheck").onclick=()=>{
+    const typed=$("mrec").value.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
+    const pool={};typed.forEach(w=>pool[w]=(pool[w]||0)+1);
+    let got=0;
+    words.map(norm).filter(Boolean).forEach(w=>{if(pool[w]>0){got++;pool[w]--}});
+    const total=words.map(norm).filter(Boolean).length;
+    const pct=total?Math.round(got/total*100):0;
+    let msg=`You got ${pct}% of the words.`;
+    if(pct>=90){
+      const d=todayKey(),list=memDays();
+      if(!list.includes(d)){list.push(d);try{localStorage.setItem("mem_days",JSON.stringify(list))}catch(e){}}
+      msg+=" Well done. This counts for today.";
+    }else msg+=" Hide fewer words and try again.";
+    $("mres").textContent=msg;
+  };
+}
 
 function showPresent(d){
   document.getElementById("pres")?.remove();
