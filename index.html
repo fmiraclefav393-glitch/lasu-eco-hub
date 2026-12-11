@@ -267,6 +267,14 @@ body.bb nav{display:none}
 /* ===== Memorise streak ===== */
 .streak{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(212,169,60,.16);border:1px solid rgba(212,169,60,.55);color:#b8862b;font-size:12px;font-weight:700;white-space:nowrap}
 .streak svg{width:15px;height:15px;flex-shrink:0}
+
+/* ===== Course study packs ===== */
+.pk-row{display:flex;gap:8px;margin-top:6px}
+.pk-row .btn.s{flex:1;text-align:left}
+.pk-book{flex:0 0 52px;width:52px;max-width:52px;padding:0;display:flex;align-items:center;justify-content:center}
+.pk-file{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--bd)}
+.pk-file span{min-width:0;word-break:break-all}
+.pk-file a{color:var(--ac);font-weight:700;text-decoration:none;white-space:nowrap}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
 
 
@@ -1440,6 +1448,98 @@ function streakBadge(){
   return `<span class="streak">${cross}${n>0?`${n} day${n===1?"":"s"} streak`:"Start your streak"}</span>`;
 }
 
+
+/* ===== Course study packs: files stay on this phone ===== */
+const BOOK_ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>';
+const PACK_PROMPTS={
+  overview:{label:"Course overview and chapters",text:(c,t)=>`I am a 300-level Economics student at LASU Ojo (course: ${c}, ${t}). The attached files are my course materials. First, go through all of them and propose a logical chapter structure for this course, in learning order. For each chapter, give a short description and name the files and pages it comes from. Flag anything missing, unclear or contradictory instead of guessing. Do not invent page numbers or past questions.`},
+  chapters:{label:"Full chapter notes",text:(c,t)=>`I am a 300-level Economics student at LASU Ojo (course: ${c}, ${t}). The attached files are my course materials. Write structured study notes chapter by chapter, following the lecturer's material. For each chapter include: an introduction, learning objectives, key definitions, the main explanations from first principles with the maths worked through, worked examples, real-world and Nigerian examples, common mistakes, and a summary. Cite the source file and page for each section. Mark clearly anything you add that is not in my files.`},
+  revision:{label:"Exam revision",text:(c,t)=>`I am a 300-level Economics student at LASU Ojo (course: ${c}, ${t}). The attached files are my course materials and past questions. Help me revise for the exam: list the topics most likely to be examined based on these materials, without claiming certainty, the key formulas, five practice questions per topic with model answers, and a one-page summary. Cite the source file for each point and do not invent past questions.`}
+};
+let packDB=null,packCode="";
+function packDBOpen(){
+  return new Promise((res,rej)=>{
+    if(packDB)return res(packDB);
+    const r=indexedDB.open("studypacks",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("files",{keyPath:"id"});
+    r.onsuccess=()=>{packDB=r.result;res(packDB)};
+    r.onerror=()=>rej(r.error);
+  });
+}
+async function packList(code){
+  const db=await packDBOpen();
+  return new Promise((res,rej)=>{
+    const q=db.transaction("files").objectStore("files").getAll();
+    q.onsuccess=()=>res(q.result.filter(f=>f.course===code).sort((a,b)=>a.t-b.t));
+    q.onerror=()=>rej(q.error);
+  });
+}
+async function packPut(rec){
+  const db=await packDBOpen();
+  return new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put(rec);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+}
+async function packDelete(id){
+  const db=await packDBOpen();
+  return new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").delete(id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+}
+async function drawPackList(){
+  const el=$("pkList");if(!el)return;
+  const files=await packList(packCode);
+  const total=files.reduce((a,f)=>a+f.size,0);
+  el.innerHTML=files.length
+    ?`<div class="sub" style="margin-bottom:4px">${files.length} file${files.length===1?"":"s"} · ${(total/1048576).toFixed(1)} MB</div>`+
+      files.map(f=>`<div class="pk-file"><span>${esc(f.name)}</span><span style="display:flex;gap:12px;align-items:center"><a href="${URL.createObjectURL(f.blob)}" download="${esc(f.name)}">Save</a><button class="b n" data-pkdel="${esc(f.id)}" style="cursor:pointer">✕</button></span></div>`).join("")
+    :'<p class="sub">No files yet. Add the course PDFs, outlines and slides above.</p>';
+  el.querySelectorAll("[data-pkdel]").forEach(b=>b.onclick=async()=>{await packDelete(b.dataset.pkdel);drawPackList()});
+}
+function openPack(code){
+  packCode=code;
+  const c=COURSES.find(x=>x[0]===code);
+  openLB(`<div class="card" style="max-width:560px;margin:0 auto;padding:18px">
+    <b style="font-size:18px">${esc(code)} study pack</b>
+    <p class="sub" style="margin:4px 0 10px">${esc(c?c[1]:"")}. Files are saved on this phone only.</p>
+    <input type="file" id="pkFiles" multiple accept="application/pdf,.doc,.docx,.ppt,.pptx,.txt,image/*" style="margin:0 0 10px">
+    <div id="pkList"></div>
+    <small class="sub" style="display:block;margin-top:12px">Prompt</small>
+    <select id="pkPrompt" style="margin-top:4px">${Object.entries(PACK_PROMPTS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("")}</select>
+    <div style="display:grid;gap:8px;margin-top:12px">
+      <button class="app-btn" id="pkGem">${GEM_ICON}<span>Gemini</span></button>
+      <button class="app-btn" id="pkGpt">${GPT_ICON}<span>ChatGPT</span></button>
+    </div>
+    <p class="sub" id="pkMsg" style="margin-top:10px"></p>
+  </div>`);
+  $("pkFiles").onchange=async e=>{
+    for(const f of e.target.files){
+      await packPut({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),course:code,name:f.name,type:f.type||"application/octet-stream",blob:f,size:f.size,t:Date.now()});
+    }
+    e.target.value="";
+    drawPackList();
+  };
+  $("pkGem").onclick=()=>sendPack("gem");
+  $("pkGpt").onclick=()=>sendPack("gpt");
+  drawPackList();
+}
+async function sendPack(which){
+  const msg=$("pkMsg");
+  const files=await packList(packCode);
+  const c=COURSES.find(x=>x[0]===packCode);
+  const prompt=PACK_PROMPTS[$("pkPrompt").value].text(packCode,c?c[1]:"");
+  const url=which==="gem"?"https://gemini.google.com/app":"intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end";
+  const app=which==="gem"?"Gemini":"ChatGPT";
+  if(!files.length){msg.textContent="Add some files first.";return}
+  const fileObjs=files.map(f=>new File([f.blob],f.name,{type:f.type}));
+  if(navigator.canShare&&navigator.canShare({files:fileObjs})){
+    try{
+      await navigator.share({files:fileObjs,text:prompt});
+      msg.textContent="Pick "+app+" in the share menu. The files and prompt should appear in the chat.";
+      return;
+    }catch(e){if(e&&e.name==="AbortError")return}
+  }
+  try{await navigator.clipboard.writeText(prompt)}catch(e){}
+  msg.textContent="Your phone can’t send several files at once here. The prompt is copied. Save each file below, then attach them in "+app+" with the + button.";
+  if(which==="gem")window.open(url,"_blank","noopener");else location.href=url;
+}
+
 function showPresent(d){
   document.getElementById("pres")?.remove();
   const cc=COURSES.find(x=>x[0]===d.course);
@@ -1661,8 +1761,9 @@ async function renderMat(){
   if(!db){el.innerHTML="";return}
   if(!mview){
     const ELECTIVE=new Set(["ECO 337","ECO 303"]);
-    const grp=(title,list)=>list.length?`<p style="margin:14px 0 4px"><b>${title}</b></p>`+list.map(([c,t])=>`<button class="btn s" style="text-align:left" data-m="${c}">${c} · ${t}</button>`).join(""):"";
+    const grp=(title,list)=>list.length?`<p style="margin:14px 0 4px"><b>${title}</b></p>`+list.map(([c,t])=>`<div class="pk-row"><button class="btn s" style="text-align:left" data-m="${c}">${c} · ${t}</button><button class="btn n pk-book" data-pack="${c}" aria-label="${c} study pack">${BOOK_ICON}</button></div>`).join(""):"";
     el.innerHTML=`<p class="sub">Tap a course to see notes, past questions and more.</p>`+grp("Compulsory",COURSES.filter(x=>!ELECTIVE.has(x[0])))+grp("Elective",COURSES.filter(x=>ELECTIVE.has(x[0])));
+    el.querySelectorAll("[data-pack]").forEach(b=>b.onclick=()=>openPack(b.dataset.pack));
     el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mview=b.dataset.m;renderMat()});
     return;
   }
