@@ -275,7 +275,7 @@ body.bb nav{display:none}
 .pk-file{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--bd)}
 .pk-file span{min-width:0;word-break:break-all}
 .pk-file a{color:var(--ac);font-weight:700;text-decoration:none;white-space:nowrap}
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script></head><body>
 
 
 <div id="splash"><img id="logo" alt=""><h2 id="spn"></h2><p id="spt"></p><div class="bar"><i></i></div></div>
@@ -1482,13 +1482,54 @@ async function packDelete(id){
   const db=await packDBOpen();
   return new Promise((res,rej)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").delete(id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
 }
+async function extractText(file){
+  const name=file.name.toLowerCase();
+  try{
+    if(file.type==="application/pdf"||name.endsWith(".pdf")){
+      if(!window.pdfjsLib)throw new Error("PDF reader not loaded");
+      const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+      const parts=[];
+      for(let i=1;i<=pdf.numPages;i++){
+        const c=await (await pdf.getPage(i)).getTextContent();
+        parts.push(`[Page ${i}] `+c.items.map(x=>x.str).join(" ").replace(/\s+/g," ").trim());
+      }
+      const text=parts.join("\n\n").trim();
+      return {text,note:text?"":"No selectable text. This looks like a scanned file, which the app can't read yet."};
+    }
+    if(name.endsWith(".txt"))return {text:(await file.text()).trim(),note:""};
+    if(name.endsWith(".docx")){
+      if(!window.mammoth)throw new Error("Word reader not loaded");
+      const r=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+      return {text:r.value.trim(),note:""};
+    }
+    if(name.endsWith(".pptx")){
+      if(!window.JSZip)throw new Error("Slides reader not loaded");
+      const zip=await JSZip.loadAsync(await file.arrayBuffer());
+      const slides=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((x,y)=>+x.match(/\d+/)[0]-+y.match(/\d+/)[0]);
+      const parts=[];
+      for(const n of slides){
+        const xml=await zip.file(n).async("string");
+        const txt=[...xml.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(m=>m[1]).join(" ");
+        parts.push(`[Slide ${+n.match(/\d+/)[0]}] `+txt);
+      }
+      const text=parts.join("\n\n").trim();
+      return {text,note:text?"":"No text found on the slides."};
+    }
+    if(name.endsWith(".doc")||name.endsWith(".ppt"))return {text:"",note:"Old format. Save it as .docx or .pptx, then add it again."};
+    return {text:"",note:"This file type has no readable text."};
+  }catch(e){return {text:"",note:"Could not read this file: "+e.message}}
+}
 async function drawPackList(){
   const el=$("pkList");if(!el)return;
   const files=await packList(packCode);
-  const total=files.reduce((a,f)=>a+f.size,0);
+  const readable=files.filter(f=>f.text).length;
   el.innerHTML=files.length
-    ?`<div class="sub" style="margin-bottom:4px">${files.length} file${files.length===1?"":"s"} · ${(total/1048576).toFixed(1)} MB</div>`+
-      files.map(f=>`<div class="pk-file"><span>${esc(f.name)}</span><span style="display:flex;gap:12px;align-items:center"><a href="${URL.createObjectURL(f.blob)}" download="${esc(f.name)}">Save</a><button class="b n" data-pkdel="${esc(f.id)}" style="cursor:pointer">✕</button></span></div>`).join("")
+    ?`<div class="sub" style="margin-bottom:4px">${files.length} file${files.length===1?"":"s"} · ${readable} with readable text</div>`+
+      files.map(f=>{
+        const status=f.text?`${f.text.length.toLocaleString()} characters`:(f.note||"No readable text yet");
+        const warn=f.text?"":` style="color:#b8862b"`;
+        return `<div class="pk-file"><span>${esc(f.name)}<br><small${warn}>${esc(status)}</small></span><span style="display:flex;gap:12px;align-items:center"><a href="${URL.createObjectURL(f.blob)}" download="${esc(f.name)}">Save</a><button class="b n" data-pkdel="${esc(f.id)}" style="cursor:pointer">✕</button></span></div>`;
+      }).join("")
     :'<p class="sub">No files yet. Add the course PDFs, outlines and slides above.</p>';
   el.querySelectorAll("[data-pkdel]").forEach(b=>b.onclick=async()=>{await packDelete(b.dataset.pkdel);drawPackList()});
 }
@@ -1509,9 +1550,13 @@ function openPack(code){
     <p class="sub" id="pkMsg" style="margin-top:10px"></p>
   </div>`);
   $("pkFiles").onchange=async e=>{
+    const msg=$("pkMsg");
     for(const f of e.target.files){
-      await packPut({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),course:code,name:f.name,type:f.type||"application/octet-stream",blob:f,size:f.size,t:Date.now()});
+      if(msg)msg.textContent="Reading "+f.name+"…";
+      const ex=await extractText(f);
+      await packPut({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),course:code,name:f.name,type:f.type||"application/octet-stream",blob:f,size:f.size,text:ex.text,note:ex.note||"",t:Date.now()});
     }
+    if(msg)msg.textContent="";
     e.target.value="";
     drawPackList();
   };
@@ -1519,24 +1564,37 @@ function openPack(code){
   $("pkGpt").onclick=()=>sendPack("gpt");
   drawPackList();
 }
+function buildPackMarkdown(code,title,files){
+  const today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  let md=`# ${code}${title?" – "+title:""}\n\nStudy pack compiled ${today} from ${files.length} file${files.length===1?"":"s"}.\n\n`;
+  files.forEach(f=>{
+    const body=f.text.replace(/\[(Page|Slide) (\d+)\] /g,(m,k,n)=>`\n### ${k} ${n}\n\n`);
+    md+=`---\n\n## ${f.name}\n\n${body}\n\n`;
+  });
+  return md;
+}
 async function sendPack(which){
   const msg=$("pkMsg");
-  const files=await packList(packCode);
+  const files=(await packList(packCode)).filter(f=>f.text);
+  if(!files.length){msg.textContent="No readable text yet. Add PDF, Word or PowerPoint files with text.";return}
   const c=COURSES.find(x=>x[0]===packCode);
   const prompt=PACK_PROMPTS[$("pkPrompt").value].text(packCode,c?c[1]:"");
-  const url=which==="gem"?"https://gemini.google.com/app":"intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end";
   const app=which==="gem"?"Gemini":"ChatGPT";
-  if(!files.length){msg.textContent="Add some files first.";return}
-  const fileObjs=files.map(f=>new File([f.blob],f.name,{type:f.type}));
-  if(navigator.canShare&&navigator.canShare({files:fileObjs})){
+  const url=which==="gem"?"https://gemini.google.com/app":"intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end";
+  const md=buildPackMarkdown(packCode,c?c[1]:"",files);
+  const fname=packCode.replace(/\s/g,"")+"_study_pack.md";
+  const mdFile=new File([md],fname,{type:"text/plain"});
+  const summary=`${files.length} file${files.length===1?"":"s"} combined into one Markdown file.`;
+  if(navigator.canShare&&navigator.canShare({files:[mdFile]})){
     try{
-      await navigator.share({files:fileObjs,text:prompt});
-      msg.textContent="Pick "+app+" in the share menu. The files and prompt should appear in the chat.";
+      await navigator.share({files:[mdFile],text:prompt});
+      msg.textContent=summary+" Pick "+app+" in the share menu, then tap send.";
       return;
     }catch(e){if(e&&e.name==="AbortError")return}
   }
   try{await navigator.clipboard.writeText(prompt)}catch(e){}
-  msg.textContent="Your phone can’t send several files at once here. The prompt is copied. Save each file below, then attach them in "+app+" with the + button.";
+  const link=URL.createObjectURL(mdFile);
+  msg.innerHTML=`${esc(summary)} The prompt is copied. <a href="${link}" download="${esc(fname)}" style="color:var(--ac);font-weight:700">Save ${esc(fname)}</a>, then open ${app} and attach it with the + button and paste the prompt.`;
   if(which==="gem")window.open(url,"_blank","noopener");else location.href=url;
 }
 
