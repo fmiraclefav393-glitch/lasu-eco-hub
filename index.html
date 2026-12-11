@@ -263,6 +263,10 @@ body.bb nav{display:none}
 /* ===== Verse of the day and memorising ===== */
 .mhide{display:inline-block;min-width:2.5em;text-align:center;background:rgba(var(--acrgb),.22);border-radius:6px;color:transparent;user-select:none}
 .mlevels{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+
+/* ===== Memorise streak ===== */
+.streak{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(212,169,60,.16);border:1px solid rgba(212,169,60,.55);color:#b8862b;font-size:12px;font-weight:700;white-space:nowrap}
+.streak svg{width:14px;height:14px;fill:currentColor;flex-shrink:0}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
 
 
@@ -1352,62 +1356,87 @@ async function renderVerseCard(){
   if(!el){el=document.createElement("div");el.id="vcard";$("st").parentNode.insertBefore(el,$("st"))}
   const ref=verseRef();
   el.className="card";el.style.marginBottom="14px";
-  el.innerHTML=`<div class="sub">Verse of the day</div><div id="vtext" class="sub" style="margin-top:6px">Loading…</div>
-    <button class="btn" id="vmem" style="max-width:none;margin-top:12px">Memorise this verse</button>`;
-  $("vmem").onclick=()=>openMemorise(ref);
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="sub">Verse of the day</div>${streakBadge()}</div><div id="vtext" class="sub" style="margin-top:6px">Loading…</div>
+    `;
+  el.style.cursor="pointer";
+  el.onclick=()=>openMemorise(ref);
   try{
     const v=await getVerse(ref),t=$("vtext");
     if(t)t.innerHTML=`<b>${esc(v.ref)}</b><div style="margin-top:4px;font-family:Georgia,serif;font-size:17px;color:var(--tx);line-height:1.5">“${esc(v.text)}”</div>`;
   }catch(e){const t=$("vtext");if(t)t.textContent="Verse unavailable. Check your connection and reopen the Updates tab."}
+}
+function hideSet(n,level){
+  const idx=[...Array(n).keys()];
+  if(level>=3)return new Set(idx);
+  const count=Math.round(n*(level===1?0.33:0.66));
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  return new Set(idx.slice(0,count));
 }
 async function openMemorise(ref){
   ref=ref||verseRef();
   let v;
   try{v=await getVerse(ref)}catch(e){window.alert("Could not load the verse. Check your connection.");return}
   const words=v.text.split(" ");
-  let level=0;
   const norm=w=>w.toLowerCase().replace(/[^a-z0-9']/g,"");
-  const show=()=>{
-    const shown=words.map((w,i)=>{
-      const hide=level===3||(level===2&&i%2===1)||(level===1&&i%3===1);
-      return hide?`<span class="mhide">${"_".repeat(Math.max(3,norm(w).length))}</span>`:esc(w);
-    }).join(" ");
-    return shown;
-  };
+  let hidden=new Set();
+  const show=()=>words.map((w,i)=>hidden.has(i)?`<span class="mhide">${"_".repeat(Math.max(3,norm(w).length))}</span>`:esc(w)).join(" ");
+  const roll=()=>{hidden=hideSet(words.length,1+Math.floor(Math.random()*3));const t=$("mtext");if(t)t.innerHTML=show()};
+  roll();
   const days=memDays();
+  const shareText=`"${v.text}" — ${v.ref} (KJV)`;
   openLB(`<div class="card" style="max-width:560px;margin:0 auto;padding:18px">
     <b style="font-size:18px">Memorise</b>
-    <p class="sub" style="margin:4px 0 8px">${esc(v.ref)} · Days memorised: ${days.length}</p>
-    <div id="mtext" style="font-family:Georgia,serif;font-size:19px;line-height:1.6;color:var(--tx)">${show()}</div>
-    <div class="mlevels">
-      <button class="b n" data-ml="0" style="cursor:pointer">Show all</button>
-      <button class="b n" data-ml="1" style="cursor:pointer">Hide some</button>
-      <button class="b n" data-ml="2" style="cursor:pointer">Hide more</button>
-      <button class="b n" data-ml="3" style="cursor:pointer">Hide all</button>
+    <p class="sub" style="margin:4px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${esc(v.ref)}${streakBadge()}</p>
+    <div id="mtext" style="font-family:Georgia,serif;font-size:19px;line-height:1.6;color:var(--tx);margin-top:10px">${show()}</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn n" id="mroll" style="flex:1;max-width:none">Another mix</button>
+      <button class="btn" id="mshare" style="flex:1;max-width:none">Share verse</button>
     </div>
-    <textarea id="mrec" rows="4" placeholder="Type the verse from memory, then tap Check" style="margin-top:8px"></textarea>
+    <textarea id="mrec" rows="4" placeholder="Type the verse from memory, then tap Check" style="margin-top:12px"></textarea>
     <button class="btn" id="mcheck" style="max-width:none;margin-top:8px">Check</button>
     <p class="sub" id="mres" style="margin-top:10px"></p>
   </div>`);
-  document.querySelectorAll("[data-ml]").forEach(b=>b.onclick=()=>{
-    level=+b.dataset.ml;
-    $("mtext").innerHTML=show();
-  });
+  $("mroll").onclick=roll;
+  $("mshare").onclick=async()=>{
+    if(navigator.share){
+      try{await navigator.share({text:shareText});return}
+      catch(e){if(e&&e.name==="AbortError")return}
+    }
+    try{await navigator.clipboard.writeText(shareText);$("mres").textContent="Verse copied. Paste it into WhatsApp or any app."}
+    catch(e){$("mres").textContent=shareText}
+  };
   $("mcheck").onclick=()=>{
     const typed=$("mrec").value.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
     const pool={};typed.forEach(w=>pool[w]=(pool[w]||0)+1);
+    const want=words.map(norm).filter(Boolean);
     let got=0;
-    words.map(norm).filter(Boolean).forEach(w=>{if(pool[w]>0){got++;pool[w]--}});
-    const total=words.map(norm).filter(Boolean).length;
-    const pct=total?Math.round(got/total*100):0;
+    want.forEach(w=>{if(pool[w]>0){got++;pool[w]--}});
+    const pct=want.length?Math.round(got/want.length*100):0;
     let msg=`You got ${pct}% of the words.`;
     if(pct>=90){
       const d=todayKey(),list=memDays();
       if(!list.includes(d)){list.push(d);try{localStorage.setItem("mem_days",JSON.stringify(list))}catch(e){}}
       msg+=" Well done. This counts for today.";
-    }else msg+=" Hide fewer words and try again.";
+      if($("vcard"))renderVerseCard();
+    }else msg+=" Try again, with fewer hidden words if needed.";
     $("mres").textContent=msg;
   };
+}
+
+
+/* ===== Memorise streak: consecutive days passed, ending today (or yesterday) ===== */
+function streakCount(){
+  const days=new Set(memDays());
+  let n=0;
+  const d=new Date();
+  if(!days.has(ymd(d))){d.setDate(d.getDate()-1)}
+  while(days.has(ymd(d))){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function streakBadge(){
+  const n=streakCount();
+  const cross='<svg viewBox="0 0 24 24"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg>';
+  return `<span class="streak">${cross}${n>0?`${n} day${n===1?"":"s"} streak`:"Start your streak"}</span>`;
 }
 
 function showPresent(d){
