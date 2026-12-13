@@ -342,6 +342,16 @@ html.xmas #xholly,html.xmas #xholly2{display:block}
 #xrow .xopt{width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:transparent;color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 #xrow .xopt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #xrow .xopt.on{background:rgba(var(--acrgb),.18);color:var(--ac);border-color:var(--ac)}
+
+/* ===== Compact appearance bar (snowflake opens it, palette icon goes back) ===== */
+#thp.compact{padding:8px!important;justify-content:space-between!important;gap:6px!important;border-radius:22px}
+#thp.compact .opt,#thp.compact .xopt{width:50px;height:46px;border-radius:14px}
+#thp.compact #pal{margin-top:2px;padding:8px 0 0}
+#thp.compact #pal .sw{display:none}
+#thp.compact #fxt{margin-top:0}
+#thp #xpalBtn.pulse svg{animation:palspin .5s ease-out}
+@keyframes palspin{from{transform:rotate(-70deg) scale(.7);opacity:.3}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#thp #xpalBtn.pulse svg{animation:none}}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script></head><body>
 
 
@@ -373,7 +383,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 13</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 14</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -1859,6 +1869,19 @@ function setupXmas(){
     else thp.insertBefore(snowBtn,$("pal")||null);
     thp.appendChild(menu);
   }
+  const PAL_ICON='<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8.2-9-8.2z"/><circle cx="7.6" cy="11.4" r=".6"/><circle cx="10.6" cy="7.4" r=".6"/><circle cx="15.2" cy="7.4" r=".6"/></svg>';
+  const palBtn=document.createElement("button");
+  palBtn.id="xpalBtn";palBtn.className="xopt";palBtn.hidden=true;
+  palBtn.setAttribute("aria-label","Show colours");palBtn.title="Show colours";
+  palBtn.innerHTML=PAL_ICON;
+  snowBtn.insertAdjacentElement("afterend",palBtn);
+  const setCompact=(on,anim)=>{
+    const t=$("thp");if(!t)return;
+    t.classList.toggle("compact",on);snowBtn.hidden=on;palBtn.hidden=!on;
+    try{localStorage.setItem("thmode",on?"compact":"full")}catch(x){}
+    if(anim){t.style.animation="none";void t.offsetWidth;t.style.animation="";palBtn.classList.remove("pulse");void palBtn.offsetWidth;palBtn.classList.add("pulse")}
+  };
+  palBtn.onclick=e=>{e.stopPropagation();setCompact(false,true)};
   $("xsnowBtn").onclick=e=>{
     e.stopPropagation();
     const b=$("xsnowBtn");
@@ -1866,6 +1889,7 @@ function setupXmas(){
     b.classList.remove("xspin");void b.offsetWidth;b.classList.add("xspin");
     for(let i=0;i<8;i++){const d=document.createElement("i");d.className="sfdot";d.style.setProperty("--a",(i*45)+"deg");b.appendChild(d)}
     setTimeout(()=>{b.classList.remove("xspin");b.querySelectorAll(".sfdot").forEach(d=>d.remove())},850);
+    setTimeout(()=>setCompact(true,true),420);
   };
   $("xback").onclick=e=>{e.stopPropagation();showXmenu(false)};
   menu.querySelectorAll("[data-xm]").forEach(b=>b.onclick=e=>{e.stopPropagation();setXmas(b.dataset.xm)});
@@ -1875,6 +1899,7 @@ function setupXmas(){
     if(xmasChoice()!=="off"&&e.target.closest&&(e.target.closest("#thp .opt")||e.target.closest("#pal .sw")))setXmas("off");
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(xmasChoice()==="auto")setXmas("auto")});
+  try{setCompact(localStorage.getItem("thmode")==="compact")}catch(e){}
   setXmas(xmasChoice());
 }
 
