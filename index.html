@@ -1598,6 +1598,52 @@ async function sendPack(which){
   if(which==="gem")window.open(url,"_blank","noopener");else location.href=url;
 }
 
+
+/* ===== Edit a course material (owner) ===== */
+function editMaterial(code,id,x){
+  const CATS=["Lecture notes","Past questions","Textbook","Outline","Slides","Assignment","Other"];
+  const catOpts=CATS.some(c=>c===x.cat)?CATS:[x.cat||"Other",...CATS];
+  openLB(`<div class="card" style="max-width:520px;margin:0 auto;padding:18px">
+    <b style="font-size:18px">Edit material</b>
+    <p class="sub" style="margin:4px 0 10px">${esc(code)}</p>
+    <select id="emCat">${catOpts.map(c=>`<option${c===x.cat?" selected":""}>${esc(c)}</option>`).join("")}</select>
+    <input id="emTitle" value="${esc(x.title||"")}" placeholder="Title" style="margin-top:8px">
+    <input id="emLec" value="${esc(x.lec||"")}" placeholder="Lecturer or topic (optional)" style="margin-top:8px">
+    <input id="emLink" value="${esc(x.link||"")}" placeholder="Google Drive link" inputmode="url" style="margin-top:8px">
+    <small class="sub" style="display:block;margin-top:12px">Optional: choose a new PDF to replace the text the AI reads.${x.fileName?" Current file: "+esc(x.fileName):""}</small>
+    <input type="file" id="emFile" accept="application/pdf" style="margin-top:4px">
+    <button class="btn" id="emSave" style="max-width:none;margin-top:12px">Save changes</button>
+    <button class="btn n" id="emCancel" style="max-width:none;margin-top:8px">Cancel</button>
+    <p class="sub" id="emMsg" style="margin-top:8px"></p>
+  </div>`);
+  $("emCancel").onclick=closeLB;
+  $("emSave").onclick=async()=>{
+    const m=$("emMsg"),title=$("emTitle").value.trim(),link=$("emLink").value.trim(),file=$("emFile").files[0];
+    if(!title){m.textContent="Add a title.";return}
+    if(!link&&!x.link){m.textContent="Add a Google Drive link.";return}
+    if(link&&!safeUrl(link)){m.textContent="The link must start with https://";return}
+    const updated={...x,cat:$("emCat").value,title,lec:$("emLec").value.trim(),link:link||x.link};
+    try{
+      if(file){
+        m.textContent="Reading the new PDF…";
+        const ex=await extractPdf(file);
+        updated.fileName=file.name;
+        updated.pageCount=ex.pageCount;
+        if(ex.chunks.length){
+          await setDoc(D("mat_text/"+id),{course:code,cat:updated.cat,title,chunks:ex.chunks});
+          updated.tx=true;
+        }else updated.tx=false;
+      }else if(updated.tx){
+        await updateDoc(D("mat_text/"+id),{cat:updated.cat,title}).catch(()=>{});
+      }
+      await setDoc(D("config/mat_"+mkey(code)),{[id]:updated},{merge:true});
+      if(mcache[code])mcache[code][id]=updated;
+      closeLB();
+      renderMat();
+    }catch(e){m.textContent="Couldn’t save ("+(e.code||e.message)+")."}
+  };
+}
+
 function showPresent(d){
   document.getElementById("pres")?.remove();
   const cc=COURSES.find(x=>x[0]===d.course);
@@ -1835,7 +1881,7 @@ async function renderMat(){
   if(!items.length)html+=`<div class="card"><p class="sub" style="margin:0">Nothing added yet. Check back soon.</p></div>`;
   CATS.forEach(cat=>{
     const g=items.filter(x=>x.cat===cat);if(!g.length)return;
-    html+=`<p style="margin:14px 0 4px"><b>${cat}</b></p>`+g.map(x=>`<div class="card"><div class="row"><div><b>${esc(x.title)}</b>${x.lec?`<br><small>${esc(x.lec)}</small>`:""}</div><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="b h" style="text-decoration:none" href="${esc(x.link)}" target="_blank" rel="noopener">Open</a>${x.tx?`<button class="b h" style="background:none;cursor:pointer" data-tut="${esc(x.id)}">Ask AI tutor</button>`:`<button class="b h" style="background:none;cursor:pointer" data-aim2="${esc(x.id)}">Ask AI</button>`}${isPoster?` <button class="b c" style="background:none;cursor:pointer" data-md="${esc(x.id)}">Delete</button>`:""}</span></div></div>`).join("");
+    html+=`<p style="margin:14px 0 4px"><b>${cat}</b></p>`+g.map(x=>`<div class="card"><div class="row"><div><b>${esc(x.title)}</b>${x.lec?`<br><small>${esc(x.lec)}</small>`:""}</div><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="b h" style="text-decoration:none" href="${esc(x.link)}" target="_blank" rel="noopener">Open</a>${x.tx?`<button class="b h" style="background:none;cursor:pointer" data-tut="${esc(x.id)}">Ask AI tutor</button>`:`<button class="b h" style="background:none;cursor:pointer" data-aim2="${esc(x.id)}">Ask AI</button>`}${isPoster?` <button class="b h" style="background:none;cursor:pointer" data-me="${esc(x.id)}">Edit</button> <button class="b c" style="background:none;cursor:pointer" data-md="${esc(x.id)}">Delete</button>`:""}</span></div></div>`).join("");
   });
   html+=`<button class="btn s" id="mr" style="margin-top:12px">Refresh</button>`;
   el.innerHTML=html;
@@ -1846,6 +1892,7 @@ async function renderMat(){
     askAI({course:mview,courseTitle:cc?cc[1]:"",kind:x.cat,title:x.title,lec:x.lec||"",text:"",note:"",tip:"file"},/past/i.test(x.cat)?"hints":"explain");
   });
   el.querySelectorAll("[data-tut]").forEach(b=>b.onclick=()=>{const x=items.find(i=>i.id===b.dataset.tut);if(x)openTutor(mview,x.id,x)});
+  el.querySelectorAll("[data-me]").forEach(b=>b.onclick=()=>{const x=items.find(i=>i.id===b.dataset.me);if(x)editMaterial(mview,x.id,x)});
   el.querySelectorAll("[data-md]").forEach(b=>b.onclick=async()=>{
     try{await updateDoc(D("config/mat_"+mkey(mview)),{[b.dataset.md]:deleteField()});delete mcache[mview][b.dataset.md]}catch(e){}
     renderMat();
