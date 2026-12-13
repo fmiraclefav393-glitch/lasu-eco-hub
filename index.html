@@ -291,7 +291,7 @@ body.bb nav{display:none}
 
 /* ===== Christmas theme (light and dark) ===== */
 html.xmas-light{--bg:#fbf5e9!important;--card:#fffdf7!important;--tx:#1f3d2b!important;--mu:#6e6453!important;--ac:#1f5a3d!important;--ok:#1f5a3d!important;--bd:#e2cf9c!important;--acrgb:31,90,61!important;--bgimg:radial-gradient(60% 40% at 92% 0%,rgba(179,38,30,.10),transparent 70%),radial-gradient(60% 40% at 0% 100%,rgba(31,90,61,.12),transparent 70%),linear-gradient(180deg,#fcf7ec,#f4ead2)!important}
-html.xmas-dark{--bg:#0d2319!important;--card:rgba(255,255,255,.07)!important;--tx:#f5f0e1!important;--mu:#b8c7bb!important;--ac:#3fae78!important;--ok:#3fae78!important;--bd:rgba(246,226,122,.30)!important;--acrgb:63,174,120!important;--bgimg:radial-gradient(60% 40% at 85% 0%,rgba(63,174,120,.22),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(176,58,46,.18),transparent 70%),linear-gradient(180deg,#0f2b20,#0a1d16)!important}
+html.xmas-dark{--bg:#06121a!important;--card:rgba(22,44,56,.58)!important;--tx:#eef5f7!important;--mu:#9fb6bf!important;--ac:#5fc7d8!important;--ok:#5fc7d8!important;--bd:rgba(200,230,240,.22)!important;--acrgb:95,199,216!important;--bgimg:radial-gradient(60% 40% at 88% 0%,rgba(95,199,216,.20),transparent 70%),radial-gradient(50% 36% at 0% 100%,rgba(246,226,122,.07),transparent 70%),linear-gradient(180deg,#0b2029,#040b11)!important}
 html.xmas .card{border-color:var(--bd)!important}
 #xlights{position:fixed;left:0;right:0;top:0;height:30px;z-index:150;pointer-events:none;display:none}
 #xlights::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffd66b 2.6px,transparent 3.4px) 0 9px/34px 30px repeat-x;filter:drop-shadow(0 0 4px #ffd66b)}
@@ -300,8 +300,8 @@ html.xmas #xlights{display:block}
 #xsnow{position:fixed;inset:0;z-index:60;pointer-events:none;display:none;overflow:hidden}
 html.xmas #xsnow{display:block}
 .lite #xsnow,.lite #xlights,.lite #xholly{display:none!important}
-#xholly{position:fixed;right:-22px;top:-18px;width:150px;height:150px;z-index:55;pointer-events:none;display:none;opacity:.95}
-#xholly2{position:fixed;left:-26px;bottom:88px;width:120px;height:120px;z-index:55;pointer-events:none;display:none;opacity:.9;transform:rotate(180deg)}
+#xholly{display:none!important}
+#xholly2{position:fixed;left:-30px;bottom:96px;width:110px;height:110px;z-index:55;pointer-events:none;display:none;opacity:.85;transform:rotate(180deg)}
 #xholly svg,#xholly2 svg{width:100%;height:100%}
 html.xmas #xholly,html.xmas #xholly2{display:block}
 #xpop{position:fixed;top:84px;right:14px;z-index:220;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:999px;background:var(--card);border:1px solid var(--bd);box-shadow:0 12px 30px rgba(0,0,0,.18)}
@@ -310,6 +310,14 @@ html.xmas #xholly,html.xmas #xholly2{display:block}
 #xpop button.on{background:rgba(var(--acrgb),.18);color:var(--ac)}
 #xpop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #xpop .xnorm{width:auto;padding:0 14px;border-radius:999px}
+
+#xrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;width:100%;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid var(--bd)}
+#xrow[hidden]{display:none}
+#xrow .xopt{width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:transparent;color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#xrow .xopt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#xrow .xopt.on{background:rgba(var(--acrgb),.18);color:var(--ac);border-color:var(--ac)}
+#xsub{display:none;gap:8px;align-items:center}
+#xsub.show{display:flex}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script></head><body>
 
 
@@ -1780,39 +1788,39 @@ function setXmas(v){
   h.classList.toggle("xmas",v!=="off");
   h.classList.toggle("xmas-light",v==="light");
   h.classList.toggle("xmas-dark",v==="dark");
-  const x=$("xbtn");if(x)x.hidden=festiveMode()==="none";
-  document.querySelectorAll("#xpop [data-xm]").forEach(b=>b.classList.toggle("on",b.dataset.xm===v));
+  document.querySelectorAll("#xrow [data-xm]").forEach(b=>b.classList.toggle("on",b.dataset.xm===v));
+  if($("xsnowBtn"))$("xsnowBtn").classList.toggle("on",v!=="off");
 }
 function setupXmas(){
-  if($("xbtn"))return;
+  if($("xrow"))return;
   const lights=document.createElement("div");lights.id="xlights";
   const snow=document.createElement("div");snow.id="xsnow";
   snow.innerHTML=Array.from({length:22},()=>{
     const sz=(3+Math.random()*5).toFixed(0);
     return `<i class="snowf" style="left:${(Math.random()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${(9+Math.random()*9).toFixed(1)}s;animation-delay:${(-Math.random()*14).toFixed(1)}s"></i>`;
   }).join("");
-  const h1=document.createElement("div");h1.id="xholly";h1.innerHTML=XMAS_HOLLY;
   const h2=document.createElement("div");h2.id="xholly2";h2.innerHTML=XMAS_HOLLY;
-  const pop=document.createElement("div");pop.id="xpop";pop.hidden=true;
-  pop.innerHTML=`<button data-xm="light" title="Christmas light" aria-label="Christmas light">${XMAS_SUN}</button>
-    <button data-xm="dark" title="Christmas dark" aria-label="Christmas dark">${XMAS_MOON}</button>
-    <button data-xm="off" class="xnorm" title="Normal app" aria-label="Normal app">Normal</button>`;
-  [lights,snow,h1,h2,pop].forEach(el=>document.body.appendChild(el));
-  const thb=$("thb");
-  const xbtn=document.createElement("button");
-  xbtn.id="xbtn";xbtn.className=thb?thb.className:"";
-  xbtn.setAttribute("aria-label","Christmas theme");xbtn.title="Christmas theme";
-  xbtn.innerHTML=XMAS_SNOW_ICON;
-  xbtn.style.cssText="color:var(--ac)";
-  if(thb)thb.insertAdjacentElement("afterend",xbtn);
-  else document.body.appendChild(xbtn);
-  xbtn.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden};
-  pop.querySelectorAll("[data-xm]").forEach(b=>b.onclick=e=>{e.stopPropagation();setXmas(b.dataset.xm);pop.hidden=true});
+  [lights,snow,h2].forEach(el=>document.body.appendChild(el));
+
+  // inside the Appearance menu: a snowflake that reveals sun (light) and moon (dark)
+  const row=document.createElement("div");
+  row.id="xrow";
+  row.hidden=festiveMode()==="none";
+  row.innerHTML=`<button class="xopt" id="xsnowBtn" aria-label="Christmas theme" title="Christmas theme">${XMAS_SNOW_ICON}</button>
+    <span id="xsub">
+      <button class="xopt" data-xm="light" aria-label="Christmas light" title="Christmas light">${XMAS_SUN}</button>
+      <button class="xopt" data-xm="dark" aria-label="Christmas dark" title="Christmas dark">${XMAS_MOON}</button>
+    </span>`;
+  const thp=$("thp"),pal=$("pal");
+  if(thp)thp.insertBefore(row,pal||null);
+  $("xsnowBtn").onclick=e=>{e.stopPropagation();$("xsub").classList.toggle("show")};
+  row.querySelectorAll("[data-xm]").forEach(b=>b.onclick=e=>{e.stopPropagation();setXmas(b.dataset.xm)});
+
+  // choosing a normal theme option turns Christmas off
   document.addEventListener("click",e=>{
-    if(!pop.hidden&&!pop.contains(e.target)&&e.target!==xbtn)pop.hidden=true;
     if(xmasChoice()!=="off"&&e.target.closest&&(e.target.closest("#thp .opt")||e.target.closest("#pal .sw")))setXmas("off");
   });
-  xbtn.hidden=festiveMode()==="none";
+  setXmas(xmasChoice());
 }
 
 function showPresent(d){
