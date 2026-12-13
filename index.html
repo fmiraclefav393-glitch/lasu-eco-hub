@@ -318,6 +318,21 @@ html.xmas #xholly,html.xmas #xholly2{display:block}
 #xrow .xopt.on{background:rgba(var(--acrgb),.18);color:var(--ac);border-color:var(--ac)}
 #xsub{display:none;gap:8px;align-items:center}
 #xsub.show{display:flex}
+
+/* ===== Appearance menu: solid background, separate Christmas menu ===== */
+#thp{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#xmenu{display:flex;flex-direction:column;gap:8px;width:100%}
+#xmenu[hidden]{display:none}
+#xmenu .xhead{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--tx);margin-bottom:4px}
+#xmenu .xback{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:transparent;color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#xmenu .xpill{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--bd);background:transparent;color:var(--tx);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+#xmenu .xpill.on{background:rgba(var(--acrgb),.18);color:var(--ac);border-color:var(--ac)}
+#xmenu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#xrow{display:flex;justify-content:center;width:100%;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid var(--bd)}
+#xrow[hidden]{display:none}
+#xrow .xopt{width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:transparent;color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#xrow .xopt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#xrow .xopt.on{background:rgba(var(--acrgb),.18);color:var(--ac);border-color:var(--ac)}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script></head><body>
 
 
@@ -1784,13 +1799,21 @@ function xmasChoice(){
 }
 function setXmas(v){
   try{localStorage.setItem("xmas_theme",v)}catch(e){}
+  const eff=v==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):v;
   const h=document.documentElement;
   h.classList.toggle("xmas",v!=="off");
-  h.classList.toggle("xmas-light",v==="light");
-  h.classList.toggle("xmas-dark",v==="dark");
-  document.querySelectorAll("#xrow [data-xm]").forEach(b=>b.classList.toggle("on",b.dataset.xm===v));
+  h.classList.toggle("xmas-light",v!=="off"&&eff==="light");
+  h.classList.toggle("xmas-dark",v!=="off"&&eff==="dark");
+  document.querySelectorAll("#xmenu [data-xm]").forEach(b=>b.classList.toggle("on",b.dataset.xm===v));
   if($("xsnowBtn"))$("xsnowBtn").classList.toggle("on",v!=="off");
 }
+function showXmenu(on){
+  const thp=$("thp");if(!thp)return;
+  Array.from(thp.children).forEach(c=>{if(c.id!=="xmenu")c.hidden=on});
+  $("xmenu").hidden=!on;
+}
+const XMAS_BACK='<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
+const XMAS_PHONE='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
 function setupXmas(){
   if($("xrow"))return;
   const lights=document.createElement("div");lights.id="xlights";
@@ -1802,24 +1825,31 @@ function setupXmas(){
   const h2=document.createElement("div");h2.id="xholly2";h2.innerHTML=XMAS_HOLLY;
   [lights,snow,h2].forEach(el=>document.body.appendChild(el));
 
-  // inside the Appearance menu: a snowflake that reveals sun (light) and moon (dark)
+  // normal menu: one snowflake that opens the Christmas menu
   const row=document.createElement("div");
   row.id="xrow";
   row.hidden=festiveMode()==="none";
-  row.innerHTML=`<button class="xopt" id="xsnowBtn" aria-label="Christmas theme" title="Christmas theme">${XMAS_SNOW_ICON}</button>
-    <span id="xsub">
-      <button class="xopt" data-xm="light" aria-label="Christmas light" title="Christmas light">${XMAS_SUN}</button>
-      <button class="xopt" data-xm="dark" aria-label="Christmas dark" title="Christmas dark">${XMAS_MOON}</button>
-    </span>`;
-  const thp=$("thp"),pal=$("pal");
-  if(thp)thp.insertBefore(row,pal||null);
-  $("xsnowBtn").onclick=e=>{e.stopPropagation();$("xsub").classList.toggle("show")};
-  row.querySelectorAll("[data-xm]").forEach(b=>b.onclick=e=>{e.stopPropagation();setXmas(b.dataset.xm)});
+  row.innerHTML=`<button class="xopt" id="xsnowBtn" aria-label="Christmas theme" title="Christmas theme">${XMAS_SNOW_ICON}</button>`;
 
-  // choosing a normal theme option turns Christmas off
+  // Christmas menu: its own small panel with Light, Dark, Phone default and a back arrow
+  const menu=document.createElement("div");
+  menu.id="xmenu";menu.hidden=true;
+  menu.innerHTML=`<div class="xhead"><button class="xback" id="xback" aria-label="Back to normal theme">${XMAS_BACK}</button><span>Christmas theme</span></div>
+    <button class="xpill" data-xm="light">${XMAS_SUN}<span>Light</span></button>
+    <button class="xpill" data-xm="dark">${XMAS_MOON}<span>Dark</span></button>
+    <button class="xpill" data-xm="auto">${XMAS_PHONE}<span>Phone default</span></button>`;
+
+  const thp=$("thp"),pal=$("pal");
+  if(thp){thp.insertBefore(row,pal||null);thp.appendChild(menu)}
+  $("xsnowBtn").onclick=e=>{e.stopPropagation();showXmenu(true)};
+  $("xback").onclick=e=>{e.stopPropagation();showXmenu(false)};
+  menu.querySelectorAll("[data-xm]").forEach(b=>b.onclick=e=>{e.stopPropagation();setXmas(b.dataset.xm)});
+
+  // choosing a normal option turns Christmas off
   document.addEventListener("click",e=>{
     if(xmasChoice()!=="off"&&e.target.closest&&(e.target.closest("#thp .opt")||e.target.closest("#pal .sw")))setXmas("off");
   });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(xmasChoice()==="auto")setXmas("auto")});
   setXmas(xmasChoice());
 }
 
