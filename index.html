@@ -275,6 +275,19 @@ body.bb nav{display:none}
 .pk-file{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--bd)}
 .pk-file span{min-width:0;word-break:break-all}
 .pk-file a{color:var(--ac);font-weight:700;text-decoration:none;white-space:nowrap}
+
+/* ===== Christmas season ===== */
+.idc-init{position:relative}
+.idc-bell{position:absolute;right:-10px;top:-12px;width:30px;height:30px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+#xmas{position:fixed;inset:0;z-index:400;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;background:radial-gradient(circle at 50% 40%,#b03a2e 0%,#1f5a3d 70%,#123a28 100%);animation:fadeIn .6s ease both;cursor:pointer;padding:20px}
+#xmas.out{opacity:0;transition:opacity .6s ease}
+#xmas h1{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:44px;margin:10px 0 8px;color:#f6e27a;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+#xmas p{margin:0;opacity:.92}
+.snowf{position:absolute;top:-14px;border-radius:50%;background:#fff;opacity:.85;animation:snowfall linear infinite;pointer-events:none}
+@keyframes snowfall{to{transform:translateY(110vh)}}
+#xmas .xmas-tree{font-size:58px;animation:xpop .9s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes xpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.snowf,#xmas .xmas-tree{animation:none}}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script></head><body>
 
 
@@ -430,13 +443,13 @@ setTimeout(()=>{hideSplash();if(!boardReady&&db)warn("Still connecting… check 
 function gname(){try{return localStorage.getItem("gname")||""}catch(e){return ""}}
 function greet(){
   const g=$("greet");if(!g)return;
-  const h=new Date().getHours(),n=gname(),part=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  const h=new Date().getHours(),n=gname(),part=festivePart(h);
   g.innerHTML=esc(part)+(n?', <span class="gn">'+esc(n)+'</span>':"");
   g.title=n?"Tap to change your name":"Tap to add your name";
 }
 if($("greet"))$("greet").onclick=openNamePicker;
 greet();setInterval(greet,60000);
-setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();showHello();setupInstall();startPending()},0);
+setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();showHello();setupInstall();startPending();startAttendanceSetting();festiveOpen()},0);
 
 let srDoc=null,srUnsub=null,srDay="",srMsg="";
 function srOpenNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=510&&m<600}
@@ -782,10 +795,10 @@ function showHello(){
   const n=gname();
   if(!n||sessionStorage.getItem("hello_shown"))return;
   sessionStorage.setItem("hello_shown","1");
-  const h=new Date().getHours(),part=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  const h=new Date().getHours(),part=festivePart(h);
   const el=document.createElement("div");el.id="hello";el.setAttribute("aria-hidden","true");
   el.innerHTML=`<div class="hb"><div class="hbub">${part}, ${esc(n)}</div>
-    <svg class="hbot" viewBox="0 0 120 120">
+    <svg class="hbot" viewBox="0 -10 120 130" style="overflow:visible">
       <circle cx="60" cy="60" r="50" fill="var(--card)" stroke="var(--ac)" stroke-width="5"/>
       <g stroke="var(--ac)" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"><line x1="60" y1="17" x2="60" y2="25"/><line x1="103" y1="60" x2="95" y2="60"/><line x1="60" y1="103" x2="60" y2="95"/><line x1="17" y1="60" x2="25" y2="60"/></g>
       <ellipse class="heye" cx="46" cy="48" rx="5" ry="6.5" fill="var(--tx)"/>
@@ -796,7 +809,7 @@ function showHello(){
         <circle cx="106" cy="44" r="6" fill="var(--card)"/>
         <path d="M104 37 L101 27"/><path d="M107 36 L107 25"/><path d="M110 37 L113 27"/>
       </g>
-    </svg></div>`;
+    ${festiveMode()!=="none"?XMAS_HAT:""}</svg></div>`;
   document.body.appendChild(el);
   setTimeout(()=>el.classList.add("out"),6000);
   setTimeout(()=>el.remove(),6900);
@@ -939,6 +952,7 @@ function goTab(t){
   ["st","at","mt","dl","po","sr","pl","me"].forEach(id=>{if($(id))$(id).hidden=true});
   $("me").hidden=t!=="me";
   if(t==="st"){renderTodaySum();renderVerseCard()}
+  if(t==="at")applyAttendance();
   if($("vcard"))$("vcard").hidden=t!=="st";
   if($("tsum"))$("tsum").hidden=t!=="st";
   if(t==="me"){renderMe();return}
@@ -1031,7 +1045,7 @@ function idCardHTML(){
   return `<div class="idc">
     <div class="idc-top"><span class="idc-label">300L Economics · Class Hub</span><span class="idc-chip ${ok?"ok":""}" id="idcChip">${esc(status)}</span></div>
     <div class="idc-main">
-      <div class="idc-init">${esc(initialsOf(name)||"•")}</div>
+      <div class="idc-init">${esc(initialsOf(name)||"•")}${festiveMode()!=="none"?BELL_SVG:""}</div>
       <div class="idc-info">
         <div class="idc-name">${esc(name||call||"Student")}</div>
         <div class="idc-call">${call?"Called "+esc(call):""}</div>
@@ -1247,11 +1261,12 @@ function timeText(e){
 }
 function drawPending(){
   const el=$("pendbox");if(!el)return;
-  const key=JSON.stringify(pendList);
+  const key=JSON.stringify([pendList,attOpen]);
   if(key===pendKey&&el.dataset.ok)return;
   pendKey=key;el.dataset.ok="1";
-  if(!pendList.length){el.innerHTML='<p class="sub" style="margin-top:8px">No pending updates.</p>';return}
-  el.innerHTML=`<b style="font-size:16px">Class update review</b>`+pendList.map(p=>{
+  const tools=toolsHTML();
+  if(!pendList.length){el.innerHTML=tools+'<p class="sub" style="margin-top:8px">No pending updates.</p>';return}
+  el.innerHTML=tools+`<b style="font-size:16px">Class update review</b>`+pendList.map(p=>{
     const es=p.entries||[];
     return `<div class="card" data-pbatch="${esc(p.id)}" style="margin-top:10px">
       <div class="sub">${es.length} class${es.length===1?"":"es"} found. Check each one, edit anything wrong, then approve.</div>
@@ -1332,6 +1347,8 @@ async function approvePending(id){
 document.addEventListener("click",e=>{
   if(!e.target||!e.target.closest)return;
   if(e.target.id==="padd"){addPending();return}
+  if(e.target.id==="attToggle"){setDoc(D("config/attendance"),{open:!attOpen},{merge:true}).catch(()=>{});return}
+  if(e.target.id==="xmasTest"){festiveOpen(true);return}
   const a=e.target.closest("[data-pap]"),r=e.target.closest("[data-prej]");
   if(a)approvePending(a.dataset.pap);
   if(r)deleteDoc(D("pending/"+r.dataset.prej));
@@ -1642,6 +1659,87 @@ function editMaterial(code,id,x){
       renderMat();
     }catch(e){m.textContent="Couldn’t save ("+(e.code||e.message)+")."}
   };
+}
+
+
+/* ===== Christmas season: 1–24 Dec "Season's greetings", 25 Dec–6 Jan "Merry Christmas" ===== */
+function festiveMode(d){
+  d=d||new Date();
+  const m=d.getMonth()+1,day=d.getDate();
+  if(m===12&&day>=25)return "merry";
+  if(m===1&&day<=6)return "merry";
+  if(m===12)return "season";
+  return "none";
+}
+function festivePart(h){
+  const f=festiveMode();
+  if(f==="merry")return "Merry Christmas";
+  if(f==="season")return "Season's greetings";
+  return h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+}
+const XMAS_HAT='<path d="M30 30C30 8 50-4 66-2C82 0 92 12 92 30Z" fill="#c0392b"/><rect x="26" y="26" width="70" height="9" rx="4.5" fill="#fff"/><circle cx="90" cy="-2" r="8" fill="#fff"/>';
+const BELL_SVG='<svg class="idc-bell" viewBox="0 0 24 24"><path d="M12 2.5c-1.6 0-2.3 1.2-2.3 2.6v.4C7.4 6.3 6 8.6 6 11.6V15l-1.8 2.2h15.6L18 15v-3.4c0-3-1.4-5.3-3.7-6.1v-.4c0-1.4-.7-2.6-2.3-2.6z" fill="#d4a93c"/><circle cx="12" cy="19.2" r="1.7" fill="#d4a93c"/><path d="M7.8 6.4c1.3-1.5 2.7-1.6 4.2-1.6s2.9.1 4.2 1.6" fill="none" stroke="#1f7a4d" stroke-width="2.2" stroke-linecap="round"/><path d="M12 4.8c-1.6-2.8-4.6-2.6-4.2-.6.3 1.4 2.4 1.5 4.2.6zM12 4.8c1.6-2.8 4.6-2.6 4.2-.6-.3 1.4-2.4 1.5-4.2.6z" fill="#1f7a4d"/></svg>';
+function festiveOpen(force){
+  if(!force){
+    if(festiveMode()!=="merry")return;
+    const key="xmas_open_"+new Date().getFullYear();
+    try{if(localStorage.getItem(key))return;localStorage.setItem(key,"1")}catch(e){}
+  }
+  const lite=document.documentElement.classList.contains("lite");
+  const flakes=lite?"":Array.from({length:40},()=>{
+    const sz=(4+Math.random()*6).toFixed(0);
+    return `<i class="snowf" style="left:${(Math.random()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${(6+Math.random()*6).toFixed(1)}s;animation-delay:${(-Math.random()*8).toFixed(1)}s"></i>`;
+  }).join("");
+  const ov=document.createElement("div");
+  ov.id="xmas";ov.setAttribute("role","dialog");
+  const who=gname();
+  ov.innerHTML=flakes+`<div style="position:relative;z-index:1">
+    <div class="xmas-tree">🎄</div>
+    <h1>Merry Christmas</h1>
+    <p>${esc(who?who+", ":"")}from all of us at 300L Economics Class Hub</p>
+    <p style="margin-top:16px;opacity:.7;font-size:14px">Tap to continue</p></div>`;
+  document.body.appendChild(ov);
+  const close=()=>{ov.classList.add("out");setTimeout(()=>ov.remove(),600)};
+  ov.onclick=close;
+  setTimeout(close,7000);
+  if(!force&&"Notification" in window&&Notification.permission==="granted"&&navigator.serviceWorker&&navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(r=>r.showNotification("Merry Christmas 🎄",{body:"Merry Christmas from the 300L Economics Class Hub.",icon:"icon-192.png",tag:"xmas"})).catch(()=>{});
+  }
+}
+
+
+/* ===== Attendance on/off (rep switch) and Tools card ===== */
+let attOpen=true;
+function applyAttendance(){
+  const card=$("an")&&$("an").closest(".card");
+  if(!card)return;
+  let off=$("atoff");
+  if(!attOpen){
+    card.hidden=true;
+    if(!off){
+      off=document.createElement("div");off.id="atoff";off.className="card";
+      off.innerHTML='<b>Attendance</b><p class="sub" style="margin-top:6px">No attendance for now. Thank you.</p>';
+      card.parentNode.insertBefore(off,card);
+    }
+    off.hidden=false;
+  }else{
+    card.hidden=false;
+    if(off)off.hidden=true;
+  }
+}
+function startAttendanceSetting(){
+  if(!db)return;
+  onSnapshot(D("config/attendance"),d=>{
+    attOpen=!d.exists()||d.data().open!==false;
+    applyAttendance();
+    drawPending();
+  },()=>{});
+}
+function toolsHTML(){
+  return `<div class="card" style="margin-bottom:10px"><b>Tools</b>
+    <div class="sub" style="margin:4px 0 8px">Attendance is ${attOpen?"open for students.":"closed. Students see a thank-you message."}</div>
+    <button class="btn${attOpen?" n":""}" id="attToggle" style="max-width:none">${attOpen?"Close attendance":"Open attendance"}</button>
+    <button class="btn n" id="xmasTest" style="max-width:none;margin-top:8px">Preview Christmas animation</button></div>`;
 }
 
 function showPresent(d){
