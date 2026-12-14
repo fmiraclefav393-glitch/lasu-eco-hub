@@ -1461,7 +1461,7 @@ async function approvePending(id){
 document.addEventListener("click",e=>{
   if(!e.target||!e.target.closest)return;
   if(e.target.id==="padd"){addPending();return}
-  if(e.target.id==="attToggle"){setDoc(D("config/attendance"),{open:!attOpen},{merge:true}).catch(()=>{});return}
+  if(e.target.closest("#attToggle")){setDoc(D("config/attendance"),{open:!attOpen},{merge:true}).catch(()=>{});return}
   if(e.target.id==="xmasTest"){festiveOpen(true);return}
   const a=e.target.closest("[data-pap]"),r=e.target.closest("[data-prej]");
   if(a)approvePending(a.dataset.pap);
@@ -1835,7 +1835,8 @@ function applyAttendance(){
     card.hidden=true;
     if(!off){
       off=document.createElement("div");off.id="atoff";off.className="card";
-      off.innerHTML='<b>Attendance</b><p class="sub" style="margin-top:6px">No attendance for now. Thank you.</p>';
+      off.style.textAlign="center";off.style.padding="26px 18px";
+      off.innerHTML='<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="var(--mu)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:.7"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.4 2.4 4.6-5"/></svg><b style="display:block;margin-top:10px;font-size:17px">No live attendance at the moment</b><p class="sub" style="margin:6px 0 0">Nothing to sign right now. When attendance opens, it will appear here. Enjoy the break.</p>';
       card.parentNode.insertBefore(off,card);
     }
     off.hidden=false;
@@ -1853,9 +1854,7 @@ function startAttendanceSetting(){
   },()=>{});
 }
 function toolsHTML(){
-  return `<div class="card" style="margin-bottom:10px"><b>Tools</b>
-    <div class="sub" style="margin:4px 0 8px">Attendance is ${attOpen?"open for students.":"closed. Students see a thank-you message."}</div>
-    <button class="btn${attOpen?" n":""}" id="attToggle" style="max-width:none">${attOpen?"Close attendance":"Open attendance"}</button>
+  return `<div class="card" style="margin-bottom:10px"><div class="row" style="align-items:center"><div style="min-width:0"><b>Live attendance</b><p class="sub" style="margin:2px 0 0">${attOpen?"On: students can mark attendance.":"Off: students see that there is no live attendance."}</p></div><button class="tgl${attOpen?" on":""}" id="attToggle" role="switch" aria-checked="${attOpen}" aria-label="Live attendance on or off"><i></i></button></div>
 </div>`;
 }
 
