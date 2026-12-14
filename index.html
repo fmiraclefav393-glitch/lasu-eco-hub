@@ -275,6 +275,7 @@ body.bb nav{display:none}
 /* ===== Course study packs ===== */
 .pk-row{display:flex;gap:8px;margin-top:6px}
 .pk-row .btn.s{flex:1;text-align:left}
+.pk-ic{flex:0 0 52px;width:52px;display:flex;align-items:center;justify-content:center;border-radius:18px;color:var(--ac);background:rgba(var(--acrgb),.12);border:1px solid rgba(var(--acrgb),.3);pointer-events:none}
 .pk-book{flex:0 0 52px;width:52px;max-width:52px;padding:0;display:flex;align-items:center;justify-content:center}
 .pk-file{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--bd)}
 .pk-file span{min-width:0;word-break:break-all}
@@ -2176,14 +2177,15 @@ async function loadMat(code){
   const d=await getDoc(D("config/mat_"+mkey(code)));
   return mcache[code]=d.exists()?d.data():{};
 }
+const COURSE_ICONS={"ECO 301":'<path d="M4 4v16h16"/><path d="M7 8l10 9M7 17l10-9"/>',"ECO 331":'<path d="M4 20h16"/><path d="M6 20v-4M11 20v-7M16 20v-10"/><path d="M5 10l5-4 4 3 5-4"/>',"ECO 305":'<path d="M7 3h10M7 21h10"/><path d="M8 3v3.5L12 12l-4 5.5V21M16 3v3.5L12 12l4 5.5V21"/>',"ECO 307":'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/>',"SSC 301":'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',"ECO 311":'<path d="M18 5H6l6 7-6 7h12"/>',"ECO 317":'<path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14z"/><path d="M5 19c3-5 6-8 10-10"/>',"ECO 319":'<path d="M3 20h18"/><path d="M4 20c2 0 3-14 8-14s6 14 8 14"/>',"ECO 337":'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',"ECO 303":'<circle cx="12" cy="12" r="9"/><path d="M14.5 9c-.5-1-1.5-1.5-2.7-1.5-1.5 0-2.5.8-2.5 2 0 3 5.4 1.5 5.4 4.2 0 1.2-1.1 2.1-2.8 2.1-1.3 0-2.4-.6-2.9-1.6M12 6v1.5M12 16.5V18"/>'};
+const courseIcon=c=>`<span class="pk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${COURSE_ICONS[c]||COURSE_ICONS["ECO 301"]}</svg></span>`;
 async function renderMat(){
   const el=$("mt");
   if(!db){el.innerHTML="";return}
   if(!mview){
     const ELECTIVE=new Set(["ECO 337","ECO 303"]);
-    const grp=(title,list)=>list.length?`<p style="margin:14px 0 4px"><b>${title}</b></p>`+list.map(([c,t])=>`<div class="pk-row"><button class="btn s" style="text-align:left" data-m="${c}">${c} · ${t}</button><button class="btn n pk-book" data-pack="${c}" aria-label="${c} study pack">${BOOK_ICON}</button></div>`).join(""):"";
+    const grp=(title,list)=>list.length?`<p style="margin:14px 0 4px"><b>${title}</b></p>`+list.map(([c,t])=>`<div class="pk-row"><button class="btn s" style="text-align:left" data-m="${c}">${c} · ${t}</button>${courseIcon(c)}</div>`).join(""):"";
     el.innerHTML=`<p class="sub">Tap a course to see notes, past questions and more.</p>`+grp("Compulsory",COURSES.filter(x=>!ELECTIVE.has(x[0])))+grp("Elective",COURSES.filter(x=>ELECTIVE.has(x[0])));
-    el.querySelectorAll("[data-pack]").forEach(b=>b.onclick=()=>openPack(b.dataset.pack));
     el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mview=b.dataset.m;renderMat()});
     return;
   }
