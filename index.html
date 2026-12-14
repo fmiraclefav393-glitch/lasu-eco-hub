@@ -284,7 +284,7 @@ body.bb nav{display:none}
 #xmas h1{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:44px;margin:10px 0 8px;color:#f6e27a;text-shadow:0 2px 12px rgba(0,0,0,.3)}
 #xmas p{margin:0;opacity:.92}
 .snowf{position:absolute;top:-14px;border-radius:50%;background:#fff;opacity:.85;animation:snowfall linear infinite;pointer-events:none}
-@keyframes snowfall{to{transform:translateY(110vh)}}
+@keyframes snowfall{to{transform:translate(var(--dx,0),110vh)}}
 #xmas .xmas-tree{font-size:58px;animation:xpop .9s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes xpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.snowf,#xmas .xmas-tree{animation:none}}
@@ -311,7 +311,28 @@ html.xmas-light #xdeco{display:block}
 #xdeco .xb2{top:38%;left:-70px;width:170px;opacity:.2;transform:rotate(-8deg)}
 #xdeco .xrb{bottom:-18px;right:-26px;width:200px;opacity:.55}
 #xdeco .xsp{top:calc(env(safe-area-inset-top,0px) + 6px);right:56px;width:76px;opacity:.9}
-html.xmas-dark{--bg:#06121a!important;--card:rgba(22,44,56,.58)!important;--tx:#eef5f7!important;--mu:#9fb6bf!important;--ac:#5fc7d8!important;--ok:#5fc7d8!important;--bd:rgba(200,230,240,.22)!important;--acrgb:95,199,216!important;--bgimg:radial-gradient(60% 40% at 88% 0%,rgba(95,199,216,.20),transparent 70%),radial-gradient(50% 36% at 0% 100%,rgba(246,226,122,.07),transparent 70%),linear-gradient(180deg,#0b2029,#040b11)!important}
+html.xmas-dark{--bg:#050f16!important;--card:rgba(20,44,54,.55)!important;--tx:#eef5f7!important;--mu:#9fb6bf!important;--ac:#5fc7d8!important;--ok:#5fc7d8!important;--no:#ff8a80!important;--bd:rgba(190,230,240,.35)!important;--acrgb:95,199,216!important;--ibg:rgba(0,10,16,.45)!important;--gbrd:rgba(190,230,240,.35)!important;--bgimg:radial-gradient(60% 36% at 90% 2%,rgba(95,199,216,.22),transparent 70%),radial-gradient(50% 34% at 0% 38%,rgba(232,196,106,.08),transparent 70%),radial-gradient(60% 40% at 80% 100%,rgba(95,199,216,.12),transparent 70%),linear-gradient(180deg,#0c2631,#06141c 55%,#030a10)!important}
+html.xmas-dark .card,html.xmas-dark .glass,html.xmas-dark .warn{background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.015)),rgba(20,44,54,.55)!important;border:1px solid rgba(190,230,240,.35)!important;border-radius:22px!important;box-shadow:0 8px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2),0 0 14px rgba(95,199,216,.08)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+html.xmas-dark nav button,html.xmas-dark .btn.s{background:rgba(14,32,42,.6)!important;border:1px solid rgba(190,230,240,.3)!important;color:#5fc7d8!important;box-shadow:none!important}
+html.xmas-dark nav button.on,html.xmas-dark .btn{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),#2a9d9a!important;color:#fff!important;border:1px solid rgba(160,240,235,.5)!important;box-shadow:0 0 18px rgba(95,199,216,.4),inset 0 1px 0 rgba(255,255,255,.4)!important}
+html.xmas-dark .tsum-grid>div{border-radius:16px;border:1px solid rgba(95,199,216,.4);background:rgba(95,199,216,.1);box-shadow:none}
+html.xmas-dark .tsum-grid>div:nth-child(2){border-color:rgba(76,196,137,.45);background:rgba(76,196,137,.1)}
+html.xmas-dark .tsum-grid>div:nth-child(3){border-color:rgba(255,138,128,.45);background:rgba(255,100,90,.1)}
+html.xmas-dark .tsum-grid>div:nth-child(4){border-color:rgba(232,196,106,.45);background:rgba(232,196,106,.1)}
+html.xmas-dark .tsum-grid>div:nth-child(1) b{color:#5fc7d8}
+html.xmas-dark .tsum-grid>div:nth-child(2) b{color:#4cc489}
+html.xmas-dark .tsum-grid>div:nth-child(3) b{color:#ff8a80}
+html.xmas-dark .tsum-grid>div:nth-child(4) b{color:#e8c46a}
+html.xmas-dark .streak{background:rgba(232,196,106,.14);border-color:rgba(232,196,106,.6);color:#e8c46a}
+html.xmas-dark #bbar{background:rgba(14,36,46,.7)!important;border:1px solid rgba(190,230,240,.3)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.xmas-dark #bbar button.on{color:#5fc7d8;background:rgba(95,199,216,.14);box-shadow:inset 0 0 0 1px rgba(95,199,216,.5)}
+html.xmas-dark #xlights,html.xmas-dark #xholly2{display:none!important}
+html.xmas-dark .snowf{background:#fff;box-shadow:0 0 6px rgba(255,255,255,.7)}
+.snowf{--dx:0px}
+#xdeco .xdk{display:none}
+html.xmas-dark #xdeco{display:block}
+html.xmas-dark #xdeco .xdk{display:block;position:absolute;stroke:#bfe9f2;fill:none;stroke-width:1.2;stroke-linecap:round;opacity:.3}
+html.xmas-dark #xdeco>svg:not(.xdk){display:none}
 html.xmas .card{border-color:var(--bd)!important}
 #xlights{position:fixed;left:0;right:0;top:0;height:30px;z-index:150;pointer-events:none;display:none}
 #xlights::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffd66b 2.6px,transparent 3.4px) 0 9px/34px 30px repeat-x;filter:drop-shadow(0 0 4px #ffd66b)}
@@ -319,7 +340,7 @@ html.xmas .card{border-color:var(--bd)!important}
 html.xmas #xlights{display:block}
 #xsnow{position:fixed;inset:0;z-index:60;pointer-events:none;display:none;overflow:hidden}
 html.xmas #xsnow{display:block}
-.lite #xsnow,.lite #xlights,.lite #xholly{display:none!important}
+.lite #xlights,.lite #xholly{display:none!important}
 #xholly{display:none!important}
 #xholly2{position:fixed;left:-30px;bottom:96px;width:110px;height:110px;z-index:55;pointer-events:none;display:none;opacity:.85;transform:rotate(180deg)}
 #xholly svg,#xholly2 svg{width:100%;height:100%}
@@ -1859,11 +1880,12 @@ const XMAS_DECO='<div id="xdeco"><svg class="xb1" viewBox="0 0 200 160" fill="no
 function setupXmas(){
   if($("xsnowBtn"))return;
   if(!$("xdeco"))document.body.insertAdjacentHTML("beforeend",XMAS_DECO);
+  if($("xdeco")&&!$("xdeco").querySelector(".xdk")){const P=[["top:96px;right:12px;width:30px"],["top:46%;left:6px;width:26px"],["top:58%;right:10px;width:46px"],["bottom:120px;left:14px;width:34px"],["bottom:170px;right:60px;width:24px"]];$("xdeco").insertAdjacentHTML("beforeend",P.map(x=>`<svg class="xdk" style="${x[0]}" viewBox="0 0 24 24">${XMAS_SNOW_ICON.replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg>`).join(""))}
   const lights=document.createElement("div");lights.id="xlights";
   const snow=document.createElement("div");snow.id="xsnow";
-  snow.innerHTML=Array.from({length:22},()=>{
+  snow.innerHTML=Array.from({length:60},()=>{
     const sz=(3+Math.random()*5).toFixed(0);
-    return `<i class="snowf" style="left:${(Math.random()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${(9+Math.random()*9).toFixed(1)}s;animation-delay:${(-Math.random()*14).toFixed(1)}s"></i>`;
+    return `<i class="snowf" style="left:${(Math.random()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;opacity:${(.35+Math.random()*.55).toFixed(2)};--dx:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${(8+Math.random()*10).toFixed(1)}s;animation-delay:${(-Math.random()*14).toFixed(1)}s"></i>`;
   }).join("");
   const h2=document.createElement("div");h2.id="xholly2";h2.innerHTML=XMAS_HOLLY;
   [lights,snow,h2].forEach(el=>document.body.appendChild(el));
