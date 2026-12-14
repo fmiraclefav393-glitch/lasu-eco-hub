@@ -551,7 +551,7 @@ function gname(){try{return localStorage.getItem("gname")||""}catch(e){return ""
 function greet(){
   const g=$("greet");if(!g)return;
   const h=new Date().getHours(),n=gname(),part=festivePart(h);
-  g.innerHTML=esc(part)+(n?', <span class="gn">'+esc(n)+'</span>':"");
+  g.innerHTML=esc(part)+(n?', <span class="gn">'+esc(n)+'</span>':"")+(document.documentElement.classList.contains("xmas")?" \u2744\uFE0E":"");
   g.title=n?"Tap to change your name":"Tap to add your name";
 }
 if($("greet"))$("greet").onclick=openNamePicker;
@@ -1780,6 +1780,7 @@ function festiveMode(d){
   return "none";
 }
 function festivePart(h){
+  if(document.documentElement.classList.contains("xmas"))return "Season's greetings";
   const f=festiveMode();
   if(f==="merry")return "Merry Christmas";
   if(f==="season")return "Season's greetings";
@@ -1867,6 +1868,7 @@ function setXmas(v){
   h.classList.toggle("xmas",v!=="off");
   h.classList.toggle("xmas-light",v!=="off"&&eff==="light");
   h.classList.toggle("xmas-dark",v!=="off"&&eff==="dark");
+  try{greet()}catch(e){}
   document.querySelectorAll("#xmenu [data-xm]").forEach(b=>b.classList.toggle("on",b.dataset.xm===v));
   if($("xsnowBtn"))$("xsnowBtn").classList.toggle("on",v!=="off");
 }
