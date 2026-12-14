@@ -556,7 +556,7 @@ function greet(){
 }
 if($("greet"))$("greet").onclick=openNamePicker;
 greet();setInterval(greet,60000);
-setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();showHello();setupXmas();setXmas(xmasChoice());setupInstall();startPending();startAttendanceSetting();festiveOpen()},0);
+setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();setupXmas();setXmas(xmasChoice());showHello();setupInstall();startPending();startAttendanceSetting();festiveOpen()},0);
 
 let srDoc=null,srUnsub=null,srDay="",srMsg="";
 function srOpenNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=510&&m<600}
@@ -902,7 +902,7 @@ function showHello(){
   const n=gname();
   if(!n||sessionStorage.getItem("hello_shown"))return;
   sessionStorage.setItem("hello_shown","1");
-  const h=new Date().getHours(),part=festivePart(h);
+  const h=new Date().getHours(),part=festivePart(h,true);
   const el=document.createElement("div");el.id="hello";el.setAttribute("aria-hidden","true");
   el.innerHTML=`<div class="hb"><div class="hbub">${part}, ${esc(n)}</div>
     <svg class="hbot" viewBox="0 -10 120 130" style="overflow:visible">
@@ -1779,8 +1779,8 @@ function festiveMode(d){
   if(m===12)return "season";
   return "none";
 }
-function festivePart(h){
-  if(document.documentElement.classList.contains("xmas"))return "Season's greetings";
+function festivePart(h,mascot){
+  if(mascot&&document.documentElement.classList.contains("xmas"))return "Season's greetings";
   const f=festiveMode();
   if(f==="merry")return "Merry Christmas";
   if(f==="season")return "Season's greetings";
