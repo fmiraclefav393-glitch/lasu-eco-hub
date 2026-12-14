@@ -82,6 +82,10 @@ nav button.on{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,2
 .btn.s{color:var(--ac);background:linear-gradient(118deg,var(--shine) 0%,transparent 38%),var(--gbg);border:1px solid var(--gbrd);box-shadow:var(--gsh),inset 0 1px 0 var(--ghi),inset 0 -1px 0 var(--glo)}
 input,select{background:var(--ibg);border:1px solid var(--gbrd);border-radius:16px;box-shadow:inset 0 1px 3px rgba(0,0,0,.18)}
 .glass{border-radius:14px}
+.tgl{flex:0 0 auto;position:relative;width:52px;height:30px;padding:0;border-radius:999px;border:1px solid var(--bd);background:rgba(127,127,127,.28);cursor:pointer;transition:background .2s}
+.tgl i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .2s}
+.tgl.on{background:var(--ac);border-color:var(--ac)}
+.tgl.on i{transform:translateX(22px)}
 .pop.glass{border-radius:18px}
 .warn{border-color:var(--mv)}
 #splash{background:var(--bgimg),var(--bg)}
@@ -715,7 +719,7 @@ function openTutor(code,matId,item){
   openLB(`<div class="card" style="max-width:560px;margin:0 auto;padding:18px">
     <b style="font-size:18px">${esc(item.title)}</b>
     <p class="sub" style="margin:4px 0 6px">${esc(code)}</p>
-    <details class="acc" open>
+    <details class="acc" ${tutorOn?"open":"hidden"}>
       <summary><span class="acc-ic">${AI_TUTOR_ICON}</span><span>AI Tutor</span><span class="acc-chev">${CHEV_ICON}</span></summary>
       <div class="acc-body">
         <div style="display:flex;gap:8px;flex-wrap:wrap">${TUT_MODES.map(([k,l])=>`<button class="b n" data-tm="${k}" style="cursor:pointer">${l}</button>`).join("")}</div>
@@ -725,11 +729,11 @@ function openTutor(code,matId,item){
         <button class="btn s" id="tdrop" style="max-width:none;display:none;margin-top:10px">Drop to Study Room</button>
       </div>
     </details>
-    <details class="acc">
+    <details class="acc" ${tutorOn?"":"open"}>
       <summary><span class="acc-ic">${SEND_ICON}</span><span>Ask another AI</span><span class="acc-chev">${CHEV_ICON}</span></summary>
       <div class="acc-body">
         <p class="sub" style="margin:0 0 8px">Sends your full note with a study prompt, ready to send.</p>
-        <select id="gpreset" style="margin:0 0 8px"><option value="lecturer">Lecturer explanation</option><option value="revision">Exam revision</option><option value="business">Business and real-world</option><option value="summary">One-page summary</option></select>
+        <select id="gpreset" style="margin:0 0 8px"><option value="lecturer">Lecturer explanation</option><option value="textbook">Textbook approach</option><option value="notes">Lecture-note approach</option><option value="revision">Exam revision</option><option value="business">Business and real-world</option><option value="summary">One-page summary</option></select>
         <p class="sub" style="margin:0 0 8px">Notes with diagrams or charts: download the original PDF and attach it in the app with the + button. The AI can read the images in the original file.</p>
         <button class="app-btn" id="gemBtn" style="cursor:pointer">${GEM_ICON}<span>Open Gemini</span></button>
         <button class="app-btn" id="gptBtn" style="cursor:pointer">${GPT_ICON}<span>Open ChatGPT</span></button>
@@ -1240,8 +1244,11 @@ async function refreshOwnStatus(){
 
 
 /* ===== Prompt styles for "Ask another AI" ===== */
+let tutorOn=true;
 const GEM_PRESETS={
   lecturer:{label:"Lecturer explanation",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". Please teach it to me the way an excellent lecturer would in a live class, so that I understand it fully and do not just memorise it.\n\nStructure your answer like this:\n1. Big picture: why this topic matters and where it fits in the course. Name the topics that come before it and the ones that come after it.\n2. Building blocks: define every key term in plain language, with a one-line everyday example for each.\n3. Lecture-style explanation: go through the ideas one at a time, from first principles. For each idea, explain what it means, why it works, and what would happen without it.\n4. Maths, step by step: write out every equation or calculation in full, explain what each symbol means, and show the working line by line with numbers.\n5. Worked examples: solve two problems from the note (or two similar ones) completely, explaining the reasoning behind each step.\n6. Connections: explain how the ideas in this note link to each other and to earlier and later topics. Show the chain of reasoning, for example: "A depends on B, which is why C follows."\n7. Real-world scenarios: two examples, one from everyday life and one from Nigeria (markets, transport, food prices or government policy), explained using the economics.\n8. Business decisions: two problems a business owner might face, showing how this concept guides the decision and what the trade-offs are.\n9. Common mistakes: the errors students usually make on this topic, and how to avoid them.\n10. Check yourself: five questions of increasing difficulty, then full answers with explanations.\n11. Summary: a short recap of the main ideas and how they connect.\n\nUse clear headings, short paragraphs and simple language. Speak as if teaching a class, and pause to check understanding where it helps. If something in the note is unclear or missing, say so rather than guessing.\n\n=== MY NOTE ===\n`},
+  textbook:{label:"Textbook approach",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is \"${title}\". It is a course outline or set of topics, so go through EVERY topic in it, in order, and do not skip any. Explain each topic the way a good university textbook would.\n\nFor each topic give:\n1. Detailed explanation: what it is, why it matters, and how it works, in clear paragraphs.\n2. Key concepts and terms, each defined properly.\n3. Worked examples, with numbers where the topic allows, and Nigerian examples where possible.\n4. Applications: how it is used by firms, households, banks and government.\n5. Connections: how it links to other topics in this course and in other 300-level Economics courses.\n\nWrite in plain, simple English. After the last topic, add a short chapter summary.\n\n=== MY NOTE ===\n`},
+  notes:{label:"Lecture-note approach",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is \"${title}\". It is a course outline or set of topics, so cover EVERY topic in it, in order, and do not skip any. Write it as well-organised lecture notes that I can read, copy and revise from.\n\nUse this format:\n- A clear heading for each topic, with subheadings for each part of it.\n- Definitions: short, exact and exam-ready.\n- Classifications: types, categories and components, in lists or tables.\n- Key points as short bullets, with one worked example for each main idea.\n- A summary at the end of each topic (3 to 5 lines).\n- An Examination preparation box at the end of each topic: likely questions, how to answer them, and common mistakes.\n\nKeep sentences short and use simple English.\n\n=== MY NOTE ===\n`},
   revision:{label:"Exam revision",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". I have an exam on this topic. Give me exam revision in this order:\n1. The 6 to 8 points I must memorise.\n2. Five likely exam questions with full model answers.\n3. The common traps students fall into, and how to avoid them.\n4. A 10-minute revision plan.\nKeep it clear and well structured.\n\n=== MY NOTE ===\n`},
   business:{label:"Business and real-world",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". Focus on real-world and business application. Explain briefly the core theory first, then show how this concept shapes decisions made by firms, banks and government, using Nigerian examples where possible. For each decision, give worked numbers and the trade-offs involved.\n\n=== MY NOTE ===\n`},
   summary:{label:"One-page summary",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". Give me a concise one-page summary I can revise from quickly: clear headings, the key definitions, the essential formulas with a one-line explanation each, and a 5-point recap.\n\n=== MY NOTE ===\n`}
@@ -2270,6 +2277,7 @@ ${postedCard}
 ${newCode?`<p class="sub" style="text-align:center">Show this code in class</p><div class="code">${newCode}</div>`:""}
 <div class="msg" id="pm2"></div></div>
 <div class="card"><b>Today’s sessions</b>${sessions.length?sessions.map(s=>{const rs=atts.filter(a=>a.sid===s.id).sort((a,b)=>a.t-b.t);return `<div class="row" style="margin-top:8px"><div>${s.course}<br><small>${tm(+s.id)} · ${rs.length} present${s.r?" · "+s.r+" m check":""}</small></div><span style="display:flex;gap:6px"><button class="btn s" style="width:auto" data-add="${s.id}">Add</button><button class="btn s" style="width:auto" data-x="${s.id}">Export</button></span></div>`+rs.map(r=>`<div class="row" style="margin:4px 0;font-size:14px"><span>${esc(r.name)} <small>${esc(r.matric)}${r.m==="manual"?" · added by poster":""}${r.d!==undefined?" · "+r.d+" m":""}</small></span><button class="b c" style="background:none;cursor:pointer" data-r="${esc(r.id)}">Remove</button></div>`).join("")}).join(""):"<p class=sub>None yet.</p>"}</div>
+<div class="card"><div class="row" style="align-items:center"><div style="min-width:0"><b>AI Tutor</b><p class="sub" style="margin:2px 0 0">${tutorOn?"On: students see the AI Tutor.":"Off: students only see Ask another AI."}</p></div><button class="tgl${tutorOn?" on":""}" id="tutTgl" role="switch" aria-checked="${tutorOn}" aria-label="AI Tutor on or off"><i></i></button></div><p class="sub" id="tutMsg" style="margin:6px 0 0"></p></div>
 <div class="card"><b>Class list</b><p class="sub">${roster.filter(r=>r.status==="approved").length} approved · ${pend.length} waiting</p><button class="btn s" id="st2">${strict?"Approval required to sign: ON (tap to turn off)":"Approval required to sign: OFF (tap to turn on)"}</button>${pend.length?`<button class="btn s" id="aa">Approve all waiting</button>`:""}${pend.map(r=>`<div class="row" style="margin:6px 0;font-size:14px"><span>${esc(r.name)} <small>${esc(r.matric)}</small></span><span><button class="b h" style="background:none;cursor:pointer" data-ok="${esc(r.id)}">Approve</button> <button class="b c" style="background:none;cursor:pointer" data-no="${esc(r.id)}">Reject</button></span></div>`).join("")}</div>
 <div class="card"><b>Change poster code</b>${me?`<p class="sub">Signed in as ${esc(me.email||"owner")}</p><input id="cn" type="password" placeholder="New poster code"><button class="btn s" id="cc">Change code</button>`:`<p class="sub">Only the owner can change the code. Sign in with the owner’s Google account.</p><button class="btn s" id="so2">Owner sign-in with Google</button>`}<div class="msg">${cmsg}</div></div>`;
   KEEP.forEach(id=>{if(saved[id]!==undefined&&$(id))$(id).value=saved[id]});
@@ -2357,6 +2365,11 @@ ${newCode?`<p class="sub" style="text-align:center">Show this code in class</p><
   el.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>manualAdd(b.dataset.add));
   el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>deleteDoc(D("att/"+b.dataset.r)));
   $("st2").onclick=()=>setDoc(D("config/rules"),{strict:!strict});
+  $("tutTgl").onclick=async()=>{
+    const nv=!tutorOn;
+    try{await setDoc(D("config/features"),{tutor:nv},{merge:true});tutorOn=nv;renderPoster()}
+    catch(x){$("tutMsg").textContent="Only the owner can switch the AI Tutor."}
+  };
   if($("aa"))$("aa").onclick=async()=>{for(const r of pend)await updateDoc(D("roster/"+r.id),{status:"approved"})};
   el.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>updateDoc(D("roster/"+b.dataset.ok),{status:"approved"}));
   el.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>deleteDoc(D("roster/"+b.dataset.no)));
@@ -2449,6 +2462,7 @@ try{
   if(String(firebaseConfig.apiKey).includes("PASTE"))throw new Error("config");
   fbApp=initializeApp(firebaseConfig);db=getFirestore(fbApp);stor=getStorage(fbApp);fnc=getFunctions(fbApp,"us-central1");
     getDoc(D("config/ai")).then(d=>{TUTOR_KEY=(d.data()||{}).gemini||""}).catch(()=>{});
+    getDoc(D("config/features")).then(d=>{tutorOn=!(d.exists()&&d.data().tutor===false)}).catch(()=>{});
   startDL();
   onSnapshot(D("config/board"),d=>{board=d.exists()?d.data():{};boardReady=true;if($("warn").textContent.startsWith("Still"))$("warn").hidden=true;renderStatus();if($("tsum")&&!$("tsum").hidden)renderTodaySum();if($("po")&&!$("po").hidden)renderPoster();hideSplash()},err);
 }catch(e){warn("Setup not finished: the Firebase details in firebase-config.js are missing.");hideSplash()}
