@@ -1972,6 +1972,49 @@ function setupXmas(){
   setXmas(xmasChoice());
 }
 
+
+/* ===== Textbook materials: question box + Gemini / ChatGPT with the full text ===== */
+function openTextbook(code,matId,item){
+  let bookText="";
+  openLB(`<div class="card" style="max-width:560px;margin:0 auto;padding:18px">
+    <b style="font-size:18px">Ask AI</b>
+    <p class="sub" style="margin:4px 0 10px">${esc(code)} · ${esc(item.title)}</p>
+    <textarea id="tbq" rows="4" placeholder="Ask anything about this textbook"></textarea>
+    <div style="display:grid;gap:8px;margin-top:12px">
+      <button class="app-btn" id="tbGem">${GEM_ICON}<span>Ask Gemini</span></button>
+      <button class="app-btn" id="tbGpt">${GPT_ICON}<span>Ask ChatGPT</span></button>
+    </div>
+    <p class="sub" id="tbMsg" style="margin-top:10px">Loading the textbook…</p>
+    <p class="sub" style="margin-top:10px">AI can make mistakes. Check against your lecturer’s notes.</p>
+  </div>`);
+  getDoc(D("mat_text/"+matId)).then(sn=>{
+    if(sn.exists()){bookText=(sn.data().chunks||[]).map(c=>`[Page ${c.page}] ${c.text}`).join("\n\n");$("tbMsg").textContent="Textbook ready. Type your question, then tap Gemini or ChatGPT."}
+    else $("tbMsg").textContent="This textbook has no readable text. Re-add the PDF.";
+  }).catch(()=>{$("tbMsg").textContent="Couldn’t load the textbook. Check your connection."});
+  const build=()=>{
+    const q=$("tbq").value.trim()||"Please explain this textbook clearly and tell me where to start.";
+    return `${q}\n\nUse the textbook below to answer my question. Explain step by step, and point to the page where it's relevant.\n\n=== TEXTBOOK: ${item.title} (${code}) ===\n${bookText}`;
+  };
+  const send=(url,isIntent)=>{
+    if(!bookText){$("tbMsg").textContent="The textbook is still loading. Try again in a second.";return}
+    const text=build();
+    const fallback=()=>{
+      try{navigator.clipboard.writeText(text)}catch(e){}
+      $("tbMsg").textContent="Question and textbook copied. Paste it into the chat.";
+      if(isIntent)location.href=url;else window.open(url,"_blank","noopener");
+    };
+    if(navigator.share){
+      navigator.share({text})
+        .then(()=>{$("tbMsg").textContent="Pick the app in the share menu, then tap send."})
+        .catch(e=>{if(e&&e.name==="AbortError")return;fallback()});
+      return;
+    }
+    fallback();
+  };
+  $("tbGem").onclick=()=>send("https://gemini.google.com/app",false);
+  $("tbGpt").onclick=()=>send("intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end",true);
+}
+
 function showPresent(d){
   document.getElementById("pres")?.remove();
   const cc=COURSES.find(x=>x[0]===d.course);
@@ -2220,7 +2263,7 @@ async function renderMat(){
     const x=items.find(i=>i.id===b.dataset.aim2);if(!x)return;const cc=COURSES.find(c=>c[0]===mview);
     askAI({course:mview,courseTitle:cc?cc[1]:"",kind:x.cat,title:x.title,lec:x.lec||"",text:"",note:"",tip:"file"},/past/i.test(x.cat)?"hints":"explain");
   });
-  el.querySelectorAll("[data-tut]").forEach(b=>b.onclick=()=>{const x=items.find(i=>i.id===b.dataset.tut);if(x)openTutor(mview,x.id,x)});
+  el.querySelectorAll("[data-tut]").forEach(b=>b.onclick=()=>{const x=items.find(i=>i.id===b.dataset.tut);if(x)(x.cat==="Textbooks"?openTextbook(mview,x.id,x):openTutor(mview,x.id,x))});
   el.querySelectorAll("[data-me]").forEach(b=>b.onclick=()=>{const x=items.find(i=>i.id===b.dataset.me);if(x)editMaterial(mview,x.id,x)});
   el.querySelectorAll("[data-md]").forEach(b=>b.onclick=async()=>{
     try{await updateDoc(D("config/mat_"+mkey(mview)),{[b.dataset.md]:deleteField()});delete mcache[mview][b.dataset.md]}catch(e){}
