@@ -402,19 +402,6 @@ html.xmas #xholly,html.xmas #xholly2{display:block}
 
 /* ===== Courses tab background ===== */
 #mt{background:radial-gradient(70% 45% at 90% 0%,rgba(var(--acrgb),.16),transparent 70%),radial-gradient(60% 40% at 0% 100%,rgba(var(--acrgb),.10),transparent 70%),var(--bg);border-radius:24px;padding:6px 2px 4px}
-
-/* ===== Course cards (dark teal) ===== */
-.cd{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px;border-radius:20px;background:linear-gradient(160deg,rgba(24,56,62,.72),rgba(14,38,44,.72));border:1px solid rgba(120,220,220,.18);box-shadow:0 8px 22px rgba(0,0,0,.18)}
-.cd-main{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:#e9f5f4;font:inherit;text-align:left;cursor:pointer;min-width:0}
-.cd-ic{width:46px;height:46px;border-radius:14px;background:rgba(60,200,190,.12);border:1px solid rgba(120,220,220,.14);color:#5fd6c8;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.cd-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.cd-txt{font-size:15px;line-height:1.35;color:#e9f5f4;min-width:0}
-.cd-code{color:#3ee0c4;font-weight:700}
-.cd-name{font-weight:600;color:#eef8f7}
-.cd-book{width:36px;height:36px;border-radius:12px;border:1px solid rgba(120,220,220,.2);background:transparent;color:#5fd6c8;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0}
-.cd-book svg{width:18px;height:18px}
-.cd-chev{display:flex;color:#8fb3b8;flex-shrink:0}
-.cd-chev svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script></head><body>
 
 
@@ -2200,7 +2187,7 @@ async function renderMat(){
   if(!db){el.innerHTML="";return}
   if(!mview){
     const ELECTIVE=new Set(["ECO 337","ECO 303"]);
-    const grp=(title,list)=>list.length?`<p style="margin:14px 0 4px"><b>${title}</b></p>`+list.map(([c,t])=>`<div class="cd"><button class="cd-main" data-m="${c}"><span class="cd-ic" aria-hidden="true">${typeof courseIcon==="function"?courseIcon(c):""}</span><span class="cd-txt"><span class="cd-code">${c}</span> · <span class="cd-name">${t}</span></span></button><button class="cd-book" data-pack="${c}" aria-label="${c} study pack" title="Study pack">${BOOK_ICON}</button><span class="cd-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div>`).join(""):"";
+    const grp=(title,list)=>list.length?`<p style="margin:14px 0 4px"><b>${title}</b></p>`+list.map(([c,t])=>`<div class="pk-row"><button class="btn s" style="text-align:left" data-m="${c}">${c} · ${t}</button>${courseIcon(c)}</div>`).join(""):"";
     el.innerHTML=`<p class="sub">Tap a course to see notes, past questions and more.</p>`+grp("Compulsory",COURSES.filter(x=>!ELECTIVE.has(x[0])))+grp("Elective",COURSES.filter(x=>ELECTIVE.has(x[0])));
     el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mview=b.dataset.m;renderMat()});
     return;
