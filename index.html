@@ -82,10 +82,6 @@ nav button.on{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,2
 .btn.s{color:var(--ac);background:linear-gradient(118deg,var(--shine) 0%,transparent 38%),var(--gbg);border:1px solid var(--gbrd);box-shadow:var(--gsh),inset 0 1px 0 var(--ghi),inset 0 -1px 0 var(--glo)}
 input,select{background:var(--ibg);border:1px solid var(--gbrd);border-radius:16px;box-shadow:inset 0 1px 3px rgba(0,0,0,.18)}
 .glass{border-radius:14px}
-.tgl{flex:0 0 auto;position:relative;width:52px;height:30px;padding:0;border-radius:999px;border:1px solid var(--bd);background:rgba(127,127,127,.28);cursor:pointer;transition:background .2s}
-.tgl i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .2s}
-.tgl.on{background:var(--ac);border-color:var(--ac)}
-.tgl.on i{transform:translateX(22px)}
 .pop.glass{border-radius:18px}
 .warn{border-color:var(--mv)}
 #splash{background:var(--bgimg),var(--bg)}
@@ -275,7 +271,6 @@ body.bb nav{display:none}
 /* ===== Course study packs ===== */
 .pk-row{display:flex;gap:8px;margin-top:6px}
 .pk-row .btn.s{flex:1;text-align:left}
-.pk-ic{flex:0 0 52px;width:52px;display:flex;align-items:center;justify-content:center;border-radius:18px;color:var(--ac);background:rgba(var(--acrgb),.12);border:1px solid rgba(var(--acrgb),.3);pointer-events:none}
 .pk-book{flex:0 0 52px;width:52px;max-width:52px;padding:0;display:flex;align-items:center;justify-content:center}
 .pk-file{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--bd)}
 .pk-file span{min-width:0;word-break:break-all}
@@ -289,56 +284,14 @@ body.bb nav{display:none}
 #xmas h1{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:44px;margin:10px 0 8px;color:#f6e27a;text-shadow:0 2px 12px rgba(0,0,0,.3)}
 #xmas p{margin:0;opacity:.92}
 .snowf{position:absolute;top:-14px;border-radius:50%;background:#fff;opacity:.85;animation:snowfall linear infinite;pointer-events:none}
-@keyframes snowfall{to{transform:translate(var(--dx,0),110vh)}}
+@keyframes snowfall{to{transform:translateY(110vh)}}
 #xmas .xmas-tree{font-size:58px;animation:xpop .9s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes xpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.snowf,#xmas .xmas-tree{animation:none}}
 
 /* ===== Christmas theme (light and dark) ===== */
-html.xmas-light{--bg:#F7F3EB!important;--card:#EFE9DC!important;--tx:#231F1A!important;--mu:#635B50!important;--ac:#1B5E4B!important;--ok:#1B5E4B!important;--no:#8B1E24!important;--bd:#C8B082!important;--acrgb:27,94,75!important;--gbg:rgba(239,233,220,.88)!important;--gbrd:#C8B082!important;--ghi:transparent!important;--glo:transparent!important;--shine:transparent!important;--gsh:0 4px 16px rgba(35,31,26,.06)!important;--ibg:rgba(247,243,235,.9)!important;--bgimg:linear-gradient(180deg,#F7F3EB,#F7F3EB)!important}
-html.xmas-light .card,html.xmas-light .glass,html.xmas-light .warn{background:rgba(239,233,220,.88)!important;border:1px solid #C8B082!important;border-radius:18px!important;box-shadow:0 4px 16px rgba(35,31,26,.06)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
-html.xmas-light nav button,html.xmas-light .btn.s{background:rgba(239,233,220,.88)!important;border:1px solid #C8B082!important;color:#1B5E4B!important;box-shadow:none!important}
-html.xmas-light nav button.on{background:#1B5E4B!important;color:#F7F3EB!important;border-color:#1B5E4B!important;box-shadow:0 4px 12px rgba(27,94,75,.25)!important}
-html.xmas-light .btn{background:#8B1E24!important;color:#F7F3EB!important;border:1px solid #8B1E24!important;box-shadow:0 4px 12px rgba(139,30,36,.25)!important}
-html.xmas-light input,html.xmas-light select{border:1px solid #C8B082!important;box-shadow:none!important}
-html.xmas-light .tsum-grid>div{background:#E6DFD0;border:1px solid #C8B082;border-radius:14px;box-shadow:none}
-html.xmas-light .tsum-grid b{color:#1B5E4B}
-html.xmas-light .streak{background:rgba(200,176,130,.25);border-color:#C8B082;color:#8a6d2f}
-html.xmas-light #xlights,html.xmas-light #xsnow,html.xmas-light #xholly2{display:none!important}
-html.xmas-light #bbar{background:rgba(239,233,220,.92)!important;border:1px solid #C8B082!important;box-shadow:0 4px 16px rgba(35,31,26,.08)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-html.xmas-light #bbar button.on{color:#1B5E4B;background:rgba(200,176,130,.28)}
-html.xmas-light #thp{background:rgba(239,233,220,.95)!important}
-html.xmas-light .opt.on,html.xmas-light #thp .xopt.on{color:#1B5E4B;border-color:#1B5E4B}
-html.xmas #fx{display:none!important}
-#xdeco{display:none;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-html.xmas-light #xdeco{display:block}
-#xdeco svg{position:absolute}
-#xdeco .xb1{top:-30px;right:-40px;width:210px;opacity:.2}
-#xdeco .xb2{top:38%;left:-70px;width:170px;opacity:.2;transform:rotate(-8deg)}
-#xdeco .xrb{bottom:-18px;right:-26px;width:200px;opacity:.55}
-#xdeco .xsp{top:calc(env(safe-area-inset-top,0px) + 6px);right:56px;width:76px;opacity:.9}
-html.xmas-dark{--bg:#050f16!important;--card:rgba(20,44,54,.55)!important;--tx:#eef5f7!important;--mu:#9fb6bf!important;--ac:#5fc7d8!important;--ok:#5fc7d8!important;--no:#ff8a80!important;--bd:rgba(190,230,240,.35)!important;--acrgb:95,199,216!important;--ibg:rgba(0,10,16,.45)!important;--gbrd:rgba(190,230,240,.35)!important;--bgimg:radial-gradient(60% 36% at 90% 2%,rgba(95,199,216,.22),transparent 70%),radial-gradient(50% 34% at 0% 38%,rgba(232,196,106,.08),transparent 70%),radial-gradient(60% 40% at 80% 100%,rgba(95,199,216,.12),transparent 70%),linear-gradient(180deg,#0c2631,#06141c 55%,#030a10)!important}
-html.xmas-dark .card,html.xmas-dark .glass,html.xmas-dark .warn{background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.015)),rgba(20,44,54,.55)!important;border:1px solid rgba(190,230,240,.35)!important;border-radius:22px!important;box-shadow:0 8px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2),0 0 14px rgba(95,199,216,.08)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
-html.xmas-dark nav button,html.xmas-dark .btn.s{background:rgba(14,32,42,.6)!important;border:1px solid rgba(190,230,240,.3)!important;color:#5fc7d8!important;box-shadow:none!important}
-html.xmas-dark nav button.on,html.xmas-dark .btn{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),#2a9d9a!important;color:#fff!important;border:1px solid rgba(160,240,235,.5)!important;box-shadow:0 0 18px rgba(95,199,216,.4),inset 0 1px 0 rgba(255,255,255,.4)!important}
-html.xmas-dark .tsum-grid>div{border-radius:16px;border:1px solid rgba(95,199,216,.4);background:rgba(95,199,216,.1);box-shadow:none}
-html.xmas-dark .tsum-grid>div:nth-child(2){border-color:rgba(76,196,137,.45);background:rgba(76,196,137,.1)}
-html.xmas-dark .tsum-grid>div:nth-child(3){border-color:rgba(255,138,128,.45);background:rgba(255,100,90,.1)}
-html.xmas-dark .tsum-grid>div:nth-child(4){border-color:rgba(232,196,106,.45);background:rgba(232,196,106,.1)}
-html.xmas-dark .tsum-grid>div:nth-child(1) b{color:#5fc7d8}
-html.xmas-dark .tsum-grid>div:nth-child(2) b{color:#4cc489}
-html.xmas-dark .tsum-grid>div:nth-child(3) b{color:#ff8a80}
-html.xmas-dark .tsum-grid>div:nth-child(4) b{color:#e8c46a}
-html.xmas-dark .streak{background:rgba(232,196,106,.14);border-color:rgba(232,196,106,.6);color:#e8c46a}
-html.xmas-dark #bbar{background:rgba(14,36,46,.7)!important;border:1px solid rgba(190,230,240,.3)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-html.xmas-dark #bbar button.on{color:#5fc7d8;background:rgba(95,199,216,.14);box-shadow:inset 0 0 0 1px rgba(95,199,216,.5)}
-html.xmas-dark #xlights,html.xmas-dark #xholly2{display:none!important}
-html.xmas-dark .snowf{background:#fff;box-shadow:0 0 6px rgba(255,255,255,.7)}
-.snowf{--dx:0px}
-#xdeco .xdk{display:none}
-html.xmas-dark #xdeco{display:block}
-html.xmas-dark #xdeco .xdk{display:block;position:absolute;stroke:#bfe9f2;fill:none;stroke-width:1.2;stroke-linecap:round;opacity:.3}
-html.xmas-dark #xdeco>svg:not(.xdk){display:none}
+html.xmas-light{--bg:#fbf5e9!important;--card:#fffdf7!important;--tx:#1f3d2b!important;--mu:#6e6453!important;--ac:#1f5a3d!important;--ok:#1f5a3d!important;--bd:#e2cf9c!important;--acrgb:31,90,61!important;--bgimg:radial-gradient(60% 40% at 92% 0%,rgba(179,38,30,.10),transparent 70%),radial-gradient(60% 40% at 0% 100%,rgba(31,90,61,.12),transparent 70%),linear-gradient(180deg,#fcf7ec,#f4ead2)!important}
+html.xmas-dark{--bg:#06121a!important;--card:rgba(22,44,56,.58)!important;--tx:#eef5f7!important;--mu:#9fb6bf!important;--ac:#5fc7d8!important;--ok:#5fc7d8!important;--bd:rgba(200,230,240,.22)!important;--acrgb:95,199,216!important;--bgimg:radial-gradient(60% 40% at 88% 0%,rgba(95,199,216,.20),transparent 70%),radial-gradient(50% 36% at 0% 100%,rgba(246,226,122,.07),transparent 70%),linear-gradient(180deg,#0b2029,#040b11)!important}
 html.xmas .card{border-color:var(--bd)!important}
 #xlights{position:fixed;left:0;right:0;top:0;height:30px;z-index:150;pointer-events:none;display:none}
 #xlights::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffd66b 2.6px,transparent 3.4px) 0 9px/34px 30px repeat-x;filter:drop-shadow(0 0 4px #ffd66b)}
@@ -346,7 +299,7 @@ html.xmas .card{border-color:var(--bd)!important}
 html.xmas #xlights{display:block}
 #xsnow{position:fixed;inset:0;z-index:60;pointer-events:none;display:none;overflow:hidden}
 html.xmas #xsnow{display:block}
-.lite #xlights,.lite #xholly{display:none!important}
+.lite #xsnow,.lite #xlights,.lite #xholly{display:none!important}
 #xholly{display:none!important}
 #xholly2{position:fixed;left:-30px;bottom:96px;width:110px;height:110px;z-index:55;pointer-events:none;display:none;opacity:.85;transform:rotate(180deg)}
 #xholly svg,#xholly2 svg{width:100%;height:100%}
@@ -390,15 +343,18 @@ html.xmas #xholly,html.xmas #xholly2{display:block}
 #xrow .xopt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #xrow .xopt.on{background:rgba(var(--acrgb),.18);color:var(--ac);border-color:var(--ac)}
 
-/* ===== Compact appearance bar (snowflake opens it, palette icon goes back) ===== */
-#thp.compact{padding:8px!important;justify-content:space-between!important;gap:6px!important;border-radius:22px}
-#thp.compact .opt,#thp.compact .xopt{width:50px;height:46px;border-radius:14px}
-#thp.compact #pal{margin-top:2px;padding:8px 0 0}
-#thp.compact #pal .sw{display:none}
-#thp.compact #fxt{margin-top:0}
-#thp #xpalBtn.pulse svg{animation:palspin .5s ease-out}
-@keyframes palspin{from{transform:rotate(-70deg) scale(.7);opacity:.3}to{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){#thp #xpalBtn.pulse svg{animation:none}}
+/* ===== Course cards ===== */
+.cc{display:flex;align-items:center;gap:8px;margin-top:10px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.cc-main{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.pk-ic{width:46px;height:46px;border-radius:14px;background:rgba(var(--acrgb),.12);color:var(--ac);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pk-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cc-txt{display:flex;flex-direction:column;gap:5px;min-width:0}
+.cc-code{align-self:flex-start;font-size:12px;font-weight:700;color:var(--ac);background:rgba(var(--acrgb),.12);padding:3px 9px;border-radius:999px}
+.cc-name{font-size:15px;font-weight:600;color:var(--tx);line-height:1.3}
+.cc-chev{display:flex;color:var(--mu);flex-shrink:0}
+.cc-chev svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cc-book{width:36px;height:36px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:var(--ac);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0}
+.cc-book svg{width:18px;height:18px}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script></head><body>
 
 
@@ -430,7 +386,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 14 · Christmas theme v2</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 13</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -556,12 +512,12 @@ function gname(){try{return localStorage.getItem("gname")||""}catch(e){return ""
 function greet(){
   const g=$("greet");if(!g)return;
   const h=new Date().getHours(),n=gname(),part=festivePart(h);
-  g.innerHTML=esc(part)+(n?', <span class="gn">'+esc(n)+'</span>':"")+(document.documentElement.classList.contains("xmas")?" \u2744\uFE0E":"");
+  g.innerHTML=esc(part)+(n?', <span class="gn">'+esc(n)+'</span>':"");
   g.title=n?"Tap to change your name":"Tap to add your name";
 }
 if($("greet"))$("greet").onclick=openNamePicker;
 greet();setInterval(greet,60000);
-setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();setupXmas();setXmas(xmasChoice());showHello();setupInstall();startPending();startAttendanceSetting();festiveOpen()},0);
+setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();showHello();setupXmas();setXmas(xmasChoice());setupInstall();startPending();startAttendanceSetting();festiveOpen()},0);
 
 let srDoc=null,srUnsub=null,srDay="",srMsg="";
 function srOpenNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=510&&m<600}
@@ -720,7 +676,7 @@ function openTutor(code,matId,item){
   openLB(`<div class="card" style="max-width:560px;margin:0 auto;padding:18px">
     <b style="font-size:18px">${esc(item.title)}</b>
     <p class="sub" style="margin:4px 0 6px">${esc(code)}</p>
-    <details class="acc" ${tutorOn?"open":"hidden"}>
+    <details class="acc" open>
       <summary><span class="acc-ic">${AI_TUTOR_ICON}</span><span>AI Tutor</span><span class="acc-chev">${CHEV_ICON}</span></summary>
       <div class="acc-body">
         <div style="display:flex;gap:8px;flex-wrap:wrap">${TUT_MODES.map(([k,l])=>`<button class="b n" data-tm="${k}" style="cursor:pointer">${l}</button>`).join("")}</div>
@@ -730,11 +686,11 @@ function openTutor(code,matId,item){
         <button class="btn s" id="tdrop" style="max-width:none;display:none;margin-top:10px">Drop to Study Room</button>
       </div>
     </details>
-    <details class="acc" ${tutorOn?"":"open"}>
+    <details class="acc">
       <summary><span class="acc-ic">${SEND_ICON}</span><span>Ask another AI</span><span class="acc-chev">${CHEV_ICON}</span></summary>
       <div class="acc-body">
         <p class="sub" style="margin:0 0 8px">Sends your full note with a study prompt, ready to send.</p>
-        <select id="gpreset" style="margin:0 0 8px"><option value="lecturer">Lecturer explanation</option><option value="textbook">Textbook approach</option><option value="notes">Lecture-note approach</option><option value="revision">Exam revision</option><option value="business">Business and real-world</option><option value="summary">One-page summary</option></select>
+        <select id="gpreset" style="margin:0 0 8px"><option value="lecturer">Lecturer explanation</option><option value="revision">Exam revision</option><option value="business">Business and real-world</option><option value="summary">One-page summary</option></select>
         <p class="sub" style="margin:0 0 8px">Notes with diagrams or charts: download the original PDF and attach it in the app with the + button. The AI can read the images in the original file.</p>
         <button class="app-btn" id="gemBtn" style="cursor:pointer">${GEM_ICON}<span>Open Gemini</span></button>
         <button class="app-btn" id="gptBtn" style="cursor:pointer">${GPT_ICON}<span>Open ChatGPT</span></button>
@@ -907,7 +863,7 @@ function showHello(){
   const n=gname();
   if(!n||sessionStorage.getItem("hello_shown"))return;
   sessionStorage.setItem("hello_shown","1");
-  const h=new Date().getHours(),part=festivePart(h,true);
+  const h=new Date().getHours(),part=festivePart(h);
   const el=document.createElement("div");el.id="hello";el.setAttribute("aria-hidden","true");
   el.innerHTML=`<div class="hb"><div class="hbub">${part}, ${esc(n)}</div>
     <svg class="hbot" viewBox="0 -10 120 130" style="overflow:visible">
@@ -1245,11 +1201,8 @@ async function refreshOwnStatus(){
 
 
 /* ===== Prompt styles for "Ask another AI" ===== */
-let tutorOn=true;
 const GEM_PRESETS={
   lecturer:{label:"Lecturer explanation",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". Please teach it to me the way an excellent lecturer would in a live class, so that I understand it fully and do not just memorise it.\n\nStructure your answer like this:\n1. Big picture: why this topic matters and where it fits in the course. Name the topics that come before it and the ones that come after it.\n2. Building blocks: define every key term in plain language, with a one-line everyday example for each.\n3. Lecture-style explanation: go through the ideas one at a time, from first principles. For each idea, explain what it means, why it works, and what would happen without it.\n4. Maths, step by step: write out every equation or calculation in full, explain what each symbol means, and show the working line by line with numbers.\n5. Worked examples: solve two problems from the note (or two similar ones) completely, explaining the reasoning behind each step.\n6. Connections: explain how the ideas in this note link to each other and to earlier and later topics. Show the chain of reasoning, for example: "A depends on B, which is why C follows."\n7. Real-world scenarios: two examples, one from everyday life and one from Nigeria (markets, transport, food prices or government policy), explained using the economics.\n8. Business decisions: two problems a business owner might face, showing how this concept guides the decision and what the trade-offs are.\n9. Common mistakes: the errors students usually make on this topic, and how to avoid them.\n10. Check yourself: five questions of increasing difficulty, then full answers with explanations.\n11. Summary: a short recap of the main ideas and how they connect.\n\nUse clear headings, short paragraphs and simple language. Speak as if teaching a class, and pause to check understanding where it helps. If something in the note is unclear or missing, say so rather than guessing.\n\n=== MY NOTE ===\n`},
-  textbook:{label:"Textbook approach",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is \"${title}\". It is a course outline or set of topics, so go through EVERY topic in it, in order, and do not skip any. Explain each topic the way a good university textbook would.\n\nFor each topic give:\n1. Detailed explanation: what it is, why it matters, and how it works, in clear paragraphs.\n2. Key concepts and terms, each defined properly.\n3. Worked examples, with numbers where the topic allows, and Nigerian examples where possible.\n4. Applications: how it is used by firms, households, banks and government.\n5. Connections: how it links to other topics in this course and in other 300-level Economics courses.\n\nWrite in plain, simple English. After the last topic, add a short chapter summary.\n\n=== MY NOTE ===\n`},
-  notes:{label:"Lecture-note approach",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is \"${title}\". It is a course outline or set of topics, so cover EVERY topic in it, in order, and do not skip any. Write it as well-organised lecture notes that I can read, copy and revise from.\n\nUse this format:\n- A clear heading for each topic, with subheadings for each part of it.\n- Definitions: short, exact and exam-ready.\n- Classifications: types, categories and components, in lists or tables.\n- Key points as short bullets, with one worked example for each main idea.\n- A summary at the end of each topic (3 to 5 lines).\n- An Examination preparation box at the end of each topic: likely questions, how to answer them, and common mistakes.\n\nKeep sentences short and use simple English.\n\n=== MY NOTE ===\n`},
   revision:{label:"Exam revision",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". I have an exam on this topic. Give me exam revision in this order:\n1. The 6 to 8 points I must memorise.\n2. Five likely exam questions with full model answers.\n3. The common traps students fall into, and how to avoid them.\n4. A 10-minute revision plan.\nKeep it clear and well structured.\n\n=== MY NOTE ===\n`},
   business:{label:"Business and real-world",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". Focus on real-world and business application. Explain briefly the core theory first, then show how this concept shapes decisions made by firms, banks and government, using Nigerian examples where possible. For each decision, give worked numbers and the trade-offs involved.\n\n=== MY NOTE ===\n`},
   summary:{label:"One-page summary",head:(code,title)=>`I am a 300-level Economics student at LASU Ojo (course: ${code}). The note below is "${title}". Give me a concise one-page summary I can revise from quickly: clear headings, the key definitions, the essential formulas with a one-line explanation each, and a 5-point recap.\n\n=== MY NOTE ===\n`}
@@ -1462,7 +1415,7 @@ async function approvePending(id){
 document.addEventListener("click",e=>{
   if(!e.target||!e.target.closest)return;
   if(e.target.id==="padd"){addPending();return}
-  if(e.target.closest("#attToggle")){setDoc(D("config/attendance"),{open:!attOpen},{merge:true}).catch(()=>{});return}
+  if(e.target.id==="attToggle"){setDoc(D("config/attendance"),{open:!attOpen},{merge:true}).catch(()=>{});return}
   if(e.target.id==="xmasTest"){festiveOpen(true);return}
   const a=e.target.closest("[data-pap]"),r=e.target.closest("[data-prej]");
   if(a)approvePending(a.dataset.pap);
@@ -1787,8 +1740,7 @@ function festiveMode(d){
   if(m===12)return "season";
   return "none";
 }
-function festivePart(h,mascot){
-  if(mascot&&document.documentElement.classList.contains("xmas"))return "Season's greetings";
+function festivePart(h){
   const f=festiveMode();
   if(f==="merry")return "Merry Christmas";
   if(f==="season")return "Season's greetings";
@@ -1836,8 +1788,7 @@ function applyAttendance(){
     card.hidden=true;
     if(!off){
       off=document.createElement("div");off.id="atoff";off.className="card";
-      off.style.textAlign="center";off.style.padding="26px 18px";
-      off.innerHTML='<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="var(--mu)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:.7"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.4 2.4 4.6-5"/></svg><b style="display:block;margin-top:10px;font-size:17px">No live attendance at the moment</b><p class="sub" style="margin:6px 0 0">Nothing to sign right now. When attendance opens, it will appear here. Enjoy the break.</p>';
+      off.innerHTML='<b>Attendance</b><p class="sub" style="margin-top:6px">No attendance for now. Thank you.</p>';
       card.parentNode.insertBefore(off,card);
     }
     off.hidden=false;
@@ -1855,7 +1806,9 @@ function startAttendanceSetting(){
   },()=>{});
 }
 function toolsHTML(){
-  return `<div class="card" style="margin-bottom:10px"><div class="row" style="align-items:center"><div style="min-width:0"><b>Live attendance</b><p class="sub" style="margin:2px 0 0">${attOpen?"On: students can mark attendance.":"Off: students see that there is no live attendance."}</p></div><button class="tgl${attOpen?" on":""}" id="attToggle" role="switch" aria-checked="${attOpen}" aria-label="Live attendance on or off"><i></i></button></div>
+  return `<div class="card" style="margin-bottom:10px"><b>Tools</b>
+    <div class="sub" style="margin:4px 0 8px">Attendance is ${attOpen?"open for students.":"closed. Students see a thank-you message."}</div>
+    <button class="btn${attOpen?" n":""}" id="attToggle" style="max-width:none">${attOpen?"Close attendance":"Open attendance"}</button>
 </div>`;
 }
 
@@ -1866,16 +1819,16 @@ const XMAS_SNOW_ICON='<svg viewBox="0 0 24 24"><path d="M12 12L12.00 3.00 M12.00
 const XMAS_SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const XMAS_MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 function xmasChoice(){
-  try{if(localStorage.getItem("xmas_on")!=="1")return "off";const t=localStorage.getItem("xmas_theme");return t==="dark"||t==="auto"?t:"light"}catch(e){return "off"}
+  if(!XMAS_ENABLED||festiveMode()==="none")return "off";
+  try{return localStorage.getItem("xmas_theme")||"light"}catch(e){return "light"}
 }
 function setXmas(v){
-  try{if(v==="off")localStorage.setItem("xmas_on","0");else{localStorage.setItem("xmas_on","1");localStorage.setItem("xmas_theme",v)}}catch(e){}
+  try{localStorage.setItem("xmas_theme",v)}catch(e){}
   const eff=v==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):v;
   const h=document.documentElement;
   h.classList.toggle("xmas",v!=="off");
   h.classList.toggle("xmas-light",v!=="off"&&eff==="light");
   h.classList.toggle("xmas-dark",v!=="off"&&eff==="dark");
-  try{greet()}catch(e){}
   document.querySelectorAll("#xmenu [data-xm]").forEach(b=>b.classList.toggle("on",b.dataset.xm===v));
   if($("xsnowBtn"))$("xsnowBtn").classList.toggle("on",v!=="off");
 }
@@ -1886,18 +1839,13 @@ function showXmenu(on){
 }
 const XMAS_BACK='<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
 const XMAS_PHONE='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
-const XMAS_DECO='<div id="xdeco"><svg class="xb1" viewBox="0 0 200 160" fill="none"><path d="M200 10L20 130" stroke="#1B5E4B" stroke-width="3" stroke-linecap="round"/><path d="M190.5 16.3L151.6 13.4" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M190.5 16.3L178.3 53.4" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M181.1 22.6L143.1 19.8" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M181.1 22.6L169.1 58.7" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M171.6 28.9L134.6 26.2" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M171.6 28.9L159.9 64.1" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M162.1 35.3L126.1 32.6" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M162.1 35.3L150.8 69.5" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M152.6 41.6L117.7 38.9" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M152.6 41.6L141.6 74.9" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M143.2 47.9L109.2 45.3" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M143.2 47.9L132.4 80.3" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M133.7 54.2L100.7 51.7" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M133.7 54.2L123.3 85.6" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M124.2 60.5L92.2 58.1" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M124.2 60.5L114.1 91.0" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M114.7 66.8L83.7 64.5" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M114.7 66.8L105.0 96.4" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M105.3 73.2L75.2 70.9" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M105.3 73.2L95.8 101.8" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M95.8 79.5L66.7 77.3" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M95.8 79.5L86.6 107.2" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M86.3 85.8L58.2 83.7" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M86.3 85.8L77.5 112.6" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M76.8 92.1L49.7 90.1" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M76.8 92.1L68.3 117.9" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M67.4 98.4L41.2 96.5" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M67.4 98.4L59.1 123.3" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M57.9 104.7L32.7 102.8" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M57.9 104.7L50.0 128.7" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M48.4 111.1L24.2 109.2" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M48.4 111.1L40.8 134.1" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M38.9 117.4L15.7 115.6" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M38.9 117.4L31.6 139.5" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M29.5 123.7L7.3 122.0" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M29.5 123.7L22.5 144.8" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><g fill="#EADDE0" stroke="#C8B082" stroke-width="1"><circle cx="96" cy="78" r="6"/><circle cx="108" cy="86" r="5"/><circle cx="88" cy="90" r="5"/></g></svg><svg class="xb2" viewBox="0 0 200 160" fill="none"><path d="M200 10L20 130" stroke="#1B5E4B" stroke-width="3" stroke-linecap="round"/><path d="M190.5 16.3L151.6 13.4" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M190.5 16.3L178.3 53.4" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M181.1 22.6L143.1 19.8" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M181.1 22.6L169.1 58.7" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M171.6 28.9L134.6 26.2" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M171.6 28.9L159.9 64.1" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M162.1 35.3L126.1 32.6" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M162.1 35.3L150.8 69.5" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M152.6 41.6L117.7 38.9" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M152.6 41.6L141.6 74.9" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M143.2 47.9L109.2 45.3" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M143.2 47.9L132.4 80.3" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M133.7 54.2L100.7 51.7" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M133.7 54.2L123.3 85.6" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M124.2 60.5L92.2 58.1" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M124.2 60.5L114.1 91.0" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M114.7 66.8L83.7 64.5" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M114.7 66.8L105.0 96.4" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M105.3 73.2L75.2 70.9" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M105.3 73.2L95.8 101.8" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M95.8 79.5L66.7 77.3" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M95.8 79.5L86.6 107.2" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M86.3 85.8L58.2 83.7" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M86.3 85.8L77.5 112.6" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M76.8 92.1L49.7 90.1" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M76.8 92.1L68.3 117.9" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M67.4 98.4L41.2 96.5" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M67.4 98.4L59.1 123.3" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M57.9 104.7L32.7 102.8" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M57.9 104.7L50.0 128.7" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M48.4 111.1L24.2 109.2" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M48.4 111.1L40.8 134.1" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M38.9 117.4L15.7 115.6" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M38.9 117.4L31.6 139.5" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M29.5 123.7L7.3 122.0" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><path d="M29.5 123.7L22.5 144.8" stroke="#1B5E4B" stroke-width="2.6" stroke-linecap="round"/><g fill="#EADDE0" stroke="#C8B082" stroke-width="1"><circle cx="96" cy="78" r="6"/><circle cx="108" cy="86" r="5"/><circle cx="88" cy="90" r="5"/></g></svg><svg class="xrb" viewBox="0 0 200 140"><path d="M210 30C150 40 120 80 90 100C60 120 40 130 -10 150L-10 120C40 105 70 90 100 65C130 40 170 15 210 5Z" fill="#8B1E24"/><path d="M210 30C150 40 120 80 90 100" stroke="#C0464C" stroke-width="3" fill="none" opacity=".7"/></svg><svg class="xsp" viewBox="0 0 76 50"><path transform="translate(18 14) scale(1)" d="M0-10L2.6-2.6 10 0 2.6 2.6 0 10-2.6 2.6-10 0-2.6-2.6z" fill="#C8A24A"/><path transform="translate(52 10) scale(0.7)" d="M0-10L2.6-2.6 10 0 2.6 2.6 0 10-2.6 2.6-10 0-2.6-2.6z" fill="#C8A24A"/><path transform="translate(40 36) scale(0.9)" d="M0-10L2.6-2.6 10 0 2.6 2.6 0 10-2.6 2.6-10 0-2.6-2.6z" fill="#C8A24A"/><path transform="translate(66 32) scale(0.5)" d="M0-10L2.6-2.6 10 0 2.6 2.6 0 10-2.6 2.6-10 0-2.6-2.6z" fill="#C8A24A"/></svg></div>';
 function setupXmas(){
   if($("xsnowBtn"))return;
-  // First open after this update: everyone (new and existing users) sees the Christmas theme once; after that their own choice is kept.
-  try{if(localStorage.getItem("xmas_seen")!=="2026"){localStorage.setItem("xmas_seen","2026");localStorage.setItem("xmas_on","1");localStorage.setItem("xmas_theme","auto");localStorage.setItem("thmode","compact")}}catch(e){}
-  if(!$("xdeco"))document.body.insertAdjacentHTML("beforeend",XMAS_DECO);
-  if($("xdeco")&&!$("xdeco").querySelector(".xdk")){const P=[["top:96px;right:12px;width:30px"],["top:46%;left:6px;width:26px"],["top:58%;right:10px;width:46px"],["bottom:120px;left:14px;width:34px"],["bottom:170px;right:60px;width:24px"]];$("xdeco").insertAdjacentHTML("beforeend",P.map(x=>`<svg class="xdk" style="${x[0]}" viewBox="0 0 24 24">${XMAS_SNOW_ICON.replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg>`).join(""))}
   const lights=document.createElement("div");lights.id="xlights";
   const snow=document.createElement("div");snow.id="xsnow";
-  snow.innerHTML=Array.from({length:60},()=>{
+  snow.innerHTML=Array.from({length:22},()=>{
     const sz=(3+Math.random()*5).toFixed(0);
-    return `<i class="snowf" style="left:${(Math.random()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;opacity:${(.35+Math.random()*.55).toFixed(2)};--dx:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${(8+Math.random()*10).toFixed(1)}s;animation-delay:${(-Math.random()*14).toFixed(1)}s"></i>`;
+    return `<i class="snowf" style="left:${(Math.random()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${(9+Math.random()*9).toFixed(1)}s;animation-delay:${(-Math.random()*14).toFixed(1)}s"></i>`;
   }).join("");
   const h2=document.createElement("div");h2.id="xholly2";h2.innerHTML=XMAS_HOLLY;
   [lights,snow,h2].forEach(el=>document.body.appendChild(el));
@@ -1924,19 +1872,6 @@ function setupXmas(){
     else thp.insertBefore(snowBtn,$("pal")||null);
     thp.appendChild(menu);
   }
-  const PAL_ICON='<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8.2-9-8.2z"/><circle cx="7.6" cy="11.4" r=".6"/><circle cx="10.6" cy="7.4" r=".6"/><circle cx="15.2" cy="7.4" r=".6"/></svg>';
-  const palBtn=document.createElement("button");
-  palBtn.id="xpalBtn";palBtn.className="xopt";palBtn.hidden=true;
-  palBtn.setAttribute("aria-label","Show colours");palBtn.title="Show colours";
-  palBtn.innerHTML=PAL_ICON;
-  snowBtn.insertAdjacentElement("afterend",palBtn);
-  const setCompact=(on,anim)=>{
-    const t=$("thp");if(!t)return;
-    t.classList.toggle("compact",on);snowBtn.hidden=on;palBtn.hidden=!on;
-    try{localStorage.setItem("thmode",on?"compact":"full")}catch(x){}
-    if(anim){t.style.animation="none";void t.offsetWidth;t.style.animation="";palBtn.classList.remove("pulse");void palBtn.offsetWidth;palBtn.classList.add("pulse")}
-  };
-  palBtn.onclick=e=>{e.stopPropagation();setCompact(false,true);setXmas("off")};
   $("xsnowBtn").onclick=e=>{
     e.stopPropagation();
     const b=$("xsnowBtn");
@@ -1944,20 +1879,15 @@ function setupXmas(){
     b.classList.remove("xspin");void b.offsetWidth;b.classList.add("xspin");
     for(let i=0;i<8;i++){const d=document.createElement("i");d.className="sfdot";d.style.setProperty("--a",(i*45)+"deg");b.appendChild(d)}
     setTimeout(()=>{b.classList.remove("xspin");b.querySelectorAll(".sfdot").forEach(d=>d.remove())},850);
-    setTimeout(()=>{setCompact(true,true);setXmas("light")},420);
   };
   $("xback").onclick=e=>{e.stopPropagation();showXmenu(false)};
   menu.querySelectorAll("[data-xm]").forEach(b=>b.onclick=e=>{e.stopPropagation();setXmas(b.dataset.xm)});
 
   // choosing a normal option turns Christmas off
   document.addEventListener("click",e=>{
-    if(xmasChoice()==="off"||!e.target.closest)return;
-    const o=e.target.closest("#thp .opt");
-    if(o){if(o.dataset.v==="lite")return;$("thp").classList.contains("compact")?setXmas(o.dataset.v):setXmas("off")}
-    else if(e.target.closest("#pal .sw"))setXmas("off");
-  },true);
+    if(xmasChoice()!=="off"&&e.target.closest&&(e.target.closest("#thp .opt")||e.target.closest("#pal .sw")))setXmas("off");
+  });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(xmasChoice()==="auto")setXmas("auto")});
-  try{setCompact(localStorage.getItem("thmode")==="compact"&&xmasChoice()!=="off")}catch(e){}
   setXmas(xmasChoice());
 }
 
@@ -2184,8 +2114,9 @@ async function renderMat(){
   if(!db){el.innerHTML="";return}
   if(!mview){
     const ELECTIVE=new Set(["ECO 337","ECO 303"]);
-    const grp=(title,list)=>list.length?`<p style="margin:14px 0 4px"><b>${title}</b></p>`+list.map(([c,t])=>`<div class="pk-row"><button class="btn s" style="text-align:left" data-m="${c}">${c} · ${t}</button>${courseIcon(c)}</div>`).join(""):"";
+    const grp=(title,list)=>list.length?`<p style="margin:14px 0 4px"><b>${title}</b></p>`+list.map(([c,t])=>`<div class="cc"><button class="cc-main" data-m="${c}">${courseIcon(c)}<span class="cc-txt"><span class="cc-code">${c}</span><span class="cc-name">${t}</span></span></button><span class="cc-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span><button class="cc-book" data-pack="${c}" aria-label="${c} study pack" title="Study pack">${BOOK_ICON}</button></div>`).join(""):"";
     el.innerHTML=`<p class="sub">Tap a course to see notes, past questions and more.</p>`+grp("Compulsory",COURSES.filter(x=>!ELECTIVE.has(x[0])))+grp("Elective",COURSES.filter(x=>ELECTIVE.has(x[0])));
+    el.querySelectorAll("[data-pack]").forEach(b=>b.onclick=()=>openPack(b.dataset.pack));
     el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mview=b.dataset.m;renderMat()});
     return;
   }
@@ -2278,7 +2209,6 @@ ${postedCard}
 ${newCode?`<p class="sub" style="text-align:center">Show this code in class</p><div class="code">${newCode}</div>`:""}
 <div class="msg" id="pm2"></div></div>
 <div class="card"><b>Today’s sessions</b>${sessions.length?sessions.map(s=>{const rs=atts.filter(a=>a.sid===s.id).sort((a,b)=>a.t-b.t);return `<div class="row" style="margin-top:8px"><div>${s.course}<br><small>${tm(+s.id)} · ${rs.length} present${s.r?" · "+s.r+" m check":""}</small></div><span style="display:flex;gap:6px"><button class="btn s" style="width:auto" data-add="${s.id}">Add</button><button class="btn s" style="width:auto" data-x="${s.id}">Export</button></span></div>`+rs.map(r=>`<div class="row" style="margin:4px 0;font-size:14px"><span>${esc(r.name)} <small>${esc(r.matric)}${r.m==="manual"?" · added by poster":""}${r.d!==undefined?" · "+r.d+" m":""}</small></span><button class="b c" style="background:none;cursor:pointer" data-r="${esc(r.id)}">Remove</button></div>`).join("")}).join(""):"<p class=sub>None yet.</p>"}</div>
-<div class="card"><div class="row" style="align-items:center"><div style="min-width:0"><b>AI Tutor</b><p class="sub" style="margin:2px 0 0">${tutorOn?"On: students see the AI Tutor.":"Off: students only see Ask another AI."}</p></div><button class="tgl${tutorOn?" on":""}" id="tutTgl" role="switch" aria-checked="${tutorOn}" aria-label="AI Tutor on or off"><i></i></button></div><p class="sub" id="tutMsg" style="margin:6px 0 0"></p></div>
 <div class="card"><b>Class list</b><p class="sub">${roster.filter(r=>r.status==="approved").length} approved · ${pend.length} waiting</p><button class="btn s" id="st2">${strict?"Approval required to sign: ON (tap to turn off)":"Approval required to sign: OFF (tap to turn on)"}</button>${pend.length?`<button class="btn s" id="aa">Approve all waiting</button>`:""}${pend.map(r=>`<div class="row" style="margin:6px 0;font-size:14px"><span>${esc(r.name)} <small>${esc(r.matric)}</small></span><span><button class="b h" style="background:none;cursor:pointer" data-ok="${esc(r.id)}">Approve</button> <button class="b c" style="background:none;cursor:pointer" data-no="${esc(r.id)}">Reject</button></span></div>`).join("")}</div>
 <div class="card"><b>Change poster code</b>${me?`<p class="sub">Signed in as ${esc(me.email||"owner")}</p><input id="cn" type="password" placeholder="New poster code"><button class="btn s" id="cc">Change code</button>`:`<p class="sub">Only the owner can change the code. Sign in with the owner’s Google account.</p><button class="btn s" id="so2">Owner sign-in with Google</button>`}<div class="msg">${cmsg}</div></div>`;
   KEEP.forEach(id=>{if(saved[id]!==undefined&&$(id))$(id).value=saved[id]});
@@ -2366,11 +2296,6 @@ ${newCode?`<p class="sub" style="text-align:center">Show this code in class</p><
   el.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>manualAdd(b.dataset.add));
   el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>deleteDoc(D("att/"+b.dataset.r)));
   $("st2").onclick=()=>setDoc(D("config/rules"),{strict:!strict});
-  $("tutTgl").onclick=async()=>{
-    const nv=!tutorOn;
-    try{await setDoc(D("config/features"),{tutor:nv},{merge:true});tutorOn=nv;renderPoster()}
-    catch(x){$("tutMsg").textContent="Only the owner can switch the AI Tutor."}
-  };
   if($("aa"))$("aa").onclick=async()=>{for(const r of pend)await updateDoc(D("roster/"+r.id),{status:"approved"})};
   el.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>updateDoc(D("roster/"+b.dataset.ok),{status:"approved"}));
   el.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>deleteDoc(D("roster/"+b.dataset.no)));
@@ -2463,7 +2388,6 @@ try{
   if(String(firebaseConfig.apiKey).includes("PASTE"))throw new Error("config");
   fbApp=initializeApp(firebaseConfig);db=getFirestore(fbApp);stor=getStorage(fbApp);fnc=getFunctions(fbApp,"us-central1");
     getDoc(D("config/ai")).then(d=>{TUTOR_KEY=(d.data()||{}).gemini||""}).catch(()=>{});
-    getDoc(D("config/features")).then(d=>{tutorOn=!(d.exists()&&d.data().tutor===false)}).catch(()=>{});
   startDL();
   onSnapshot(D("config/board"),d=>{board=d.exists()?d.data():{};boardReady=true;if($("warn").textContent.startsWith("Still"))$("warn").hidden=true;renderStatus();if($("tsum")&&!$("tsum").hidden)renderTodaySum();if($("po")&&!$("po").hidden)renderPoster();hideSplash()},err);
 }catch(e){warn("Setup not finished: the Firebase details in firebase-config.js are missing.");hideSplash()}
