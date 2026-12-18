@@ -1233,8 +1233,10 @@ function renderMe(){
   ];
   $("me").innerHTML=idCardHTML()+
     '<div id="attbox" style="margin-top:14px"><div class="card"><p class="sub">Loading your attendance…</p></div></div>'+
-    '<div class="me-grid">'+items.map(([k,t,ic])=>`<button class="card me-tile" data-mt="${k}"><span class="me-ic">${ic}</span><b>${t}</b></button>`).join("")+'</div>';
+    '<div class="me-grid">'+items.map(([k,t,ic])=>`<button class="card me-tile" data-mt="${k}"><span class="me-ic">${ic}</span><b>${t}</b></button>`).join("")+'</div>'+
+    '<button class="card" id="meShare" style="width:100%;margin-top:14px;display:flex;align-items:center;gap:12px;text-align:left;color:var(--tx);font:inherit;cursor:pointer"><span class="me-ic">'+SHARE_APP_ICON+'</span><span><b style="display:block">Share with friends</b><span class="sub">Send the app link to anyone</span></span></button>';
   $("me").querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>goTab(b.dataset.mt));
+  if($("meShare"))$("meShare").onclick=shareApp;
   drawQR();
   refreshOwnStatus();
   loadAttendance();
@@ -2013,6 +2015,20 @@ function openTextbook(code,matId,item){
   };
   $("tbGem").onclick=()=>send("https://gemini.google.com/app",false);
   $("tbGpt").onclick=()=>send("intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end",true);
+}
+
+
+/* ===== Share the app with friends ===== */
+const APP_LINK="https://fmiraclefav393-glitch.github.io/lasu-eco-hub/";
+const SHARE_APP_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+async function shareApp(){
+  const data={title:"300L Economics Class Hub",text:"Join our 300L Economics Class Hub. Updates, materials and study tools in one place.",url:APP_LINK};
+  if(navigator.share){
+    try{await navigator.share(data);return}
+    catch(e){if(e&&e.name==="AbortError")return}
+  }
+  try{await navigator.clipboard.writeText(APP_LINK);window.alert("Link copied. Paste it to share with your friends.")}
+  catch(e){window.prompt("Copy this link to share:",APP_LINK)}
 }
 
 function showPresent(d){
