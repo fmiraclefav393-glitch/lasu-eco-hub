@@ -237,6 +237,20 @@ body.bb nav{display:none}
 .hx-shape span{position:relative;font-weight:700;font-size:13px;color:var(--tx);text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .hx small{display:block;font-size:11px;color:var(--mu);margin-top:4px}
 
+/* ===== Me: share card ===== */
+#me .shr{display:block;cursor:default;margin-top:14px}
+.shr-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.shr-top b{display:block;font-size:16px}
+.shr-top .sub{margin:2px 0 0}
+.shr-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.shr-row button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;border-radius:14px;border:1px solid var(--bd);background:rgba(var(--acrgb),.06);color:var(--tx);font:inherit;font-size:11px;cursor:pointer}
+.shr-row button:active{transform:scale(.95)}
+.shr-row svg{width:20px;height:20px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.shr-qrbtn{display:block;margin:12px auto 0;background:none;border:0;color:var(--ac);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px 8px}
+.shr-qr{display:none;margin:10px auto 0;padding:10px;background:#fff;border-radius:14px;width:max-content}
+.shr-qr.on{display:block}
+.shr-note{min-height:18px;margin:8px 0 0;text-align:center;font-size:12.5px;color:var(--ac)}
+
 /* ===== Me: navigation tiles ===== */
 .me-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 #me .me-tile{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
@@ -1234,9 +1248,9 @@ function renderMe(){
   $("me").innerHTML=idCardHTML()+
     '<div id="attbox" style="margin-top:14px"><div class="card"><p class="sub">Loading your attendance…</p></div></div>'+
     '<div class="me-grid">'+items.map(([k,t,ic])=>`<button class="card me-tile" data-mt="${k}"><span class="me-ic">${ic}</span><b>${t}</b></button>`).join("")+'</div>'+
-    '<button class="card" id="meShare" style="width:100%;margin-top:14px;display:flex;align-items:center;gap:12px;text-align:left;color:var(--tx);font:inherit;cursor:pointer"><span class="me-ic">'+SHARE_APP_ICON+'</span><span><b style="display:block">Share with friends</b><span class="sub">Send the app link to anyone</span></span></button>';
+    shareCardHTML();
   $("me").querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>goTab(b.dataset.mt));
-  if($("meShare"))$("meShare").onclick=shareApp;
+  bindShare();
   drawQR();
   refreshOwnStatus();
   loadAttendance();
@@ -2021,14 +2035,65 @@ function openTextbook(code,matId,item){
 /* ===== Share the app with friends ===== */
 const APP_LINK="https://fmiraclefav393-glitch.github.io/lasu-eco-hub/";
 const SHARE_APP_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+const SHARE_TITLE="300L Economics Class Hub";
+const SHARE_MSG="Join our 300L Economics Class Hub. Updates, materials and study tools in one place.";
+function shareCardHTML(){
+  const ic=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
+  return `<div class="card shr">
+    <div class="shr-top"><span class="me-ic">${SHARE_APP_ICON}</span><span><b>Share with friends</b><span class="sub">Invite a classmate to the Class Hub</span></span></div>
+    <button class="btn" id="shrMain" type="button">Share link</button>
+    <div class="shr-row">
+      <button type="button" data-sh="wa">${ic('<path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 9c0 3 3 6 6 6l1.2-1.5-2-1-1 .7c-1-.4-1.8-1.2-2.2-2.2l.7-1-1-2z"/>')}WhatsApp</button>
+      <button type="button" data-sh="tg">${ic('<path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/>')}Telegram</button>
+      <button type="button" data-sh="sms">${ic('<path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>')}SMS</button>
+      <button type="button" data-sh="em">${ic('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>')}Email</button>
+      <button type="button" data-sh="cp">${ic('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>')}Copy</button>
+    </div>
+    <button class="shr-qrbtn" id="shrQrBtn" type="button">Show QR code</button>
+    <div class="shr-qr" id="shrQr"></div>
+    <p class="shr-note" id="shrNote" aria-live="polite"></p>
+  </div>`;
+}
+async function copyAppLink(){
+  try{await navigator.clipboard.writeText(APP_LINK);return true}catch(e){}
+  try{
+    const t=document.createElement("textarea");t.value=APP_LINK;t.style.cssText="position:fixed;opacity:0";
+    document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();return ok;
+  }catch(e){return false}
+}
+function shareNote(t){
+  const n=$("shrNote");if(!n)return;
+  n.textContent=t;setTimeout(()=>{if(n.textContent===t)n.textContent=""},3000);
+}
 async function shareApp(){
-  const data={title:"300L Economics Class Hub",text:"Join our 300L Economics Class Hub. Updates, materials and study tools in one place.",url:APP_LINK};
+  const data={title:SHARE_TITLE,text:SHARE_MSG,url:APP_LINK};
   if(navigator.share){
     try{await navigator.share(data);return}
     catch(e){if(e&&e.name==="AbortError")return}
   }
-  try{await navigator.clipboard.writeText(APP_LINK);window.alert("Link copied. Paste it to share with your friends.")}
-  catch(e){window.prompt("Copy this link to share:",APP_LINK)}
+  shareNote(await copyAppLink()?"Link copied. Paste it to share with your friends.":"Couldn’t copy. Use the buttons below.");
+}
+function bindShare(){
+  const main=$("shrMain");if(!main)return;
+  const txt=SHARE_MSG+" "+APP_LINK;
+  main.onclick=shareApp;
+  $("me").querySelectorAll("[data-sh]").forEach(b=>b.onclick=async()=>{
+    const k=b.dataset.sh;
+    if(k==="wa")window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank","noopener");
+    else if(k==="tg")window.open("https://t.me/share/url?url="+encodeURIComponent(APP_LINK)+"&text="+encodeURIComponent(SHARE_MSG),"_blank","noopener");
+    else if(k==="sms")location.href="sms:?&body="+encodeURIComponent(txt);
+    else if(k==="em")location.href="mailto:?subject="+encodeURIComponent(SHARE_TITLE)+"&body="+encodeURIComponent(txt);
+    else shareNote(await copyAppLink()?"Link copied.":"Couldn’t copy the link.");
+  });
+  const qb=$("shrQrBtn"),qr=$("shrQr");
+  qb.onclick=()=>{
+    const on=qr.classList.toggle("on");
+    qb.textContent=on?"Hide QR code":"Show QR code";
+    if(on&&!qr.firstChild){
+      if(typeof QRCode==="undefined"){qr.textContent="QR code isn’t available offline.";return}
+      new QRCode(qr,{text:APP_LINK,width:160,height:160,colorDark:"#0b1410",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+    }
+  };
 }
 
 function showPresent(d){
