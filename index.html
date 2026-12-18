@@ -3,7 +3,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>300L Economics Class Hub</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Playfair+Display:ital,wght@1,600&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Playfair+Display:ital,wght@1,600&family=Orbitron:wght@700;900&family=Great+Vibes&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
 <script>try{var n=navigator,L=localStorage.getItem("lite");if(L==="1"||(L===null&&((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))))document.documentElement.classList.add("lite")}catch(e){}try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f6b3f">
@@ -268,6 +268,41 @@ details.lg[open]>summary .lg-ch{transform:rotate(180deg)}
 .mc-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .mc-a .b{font-size:13px;padding:6px 14px}
 
+/* ===== Christmas Day greeting (25 Dec) ===== */
+#xg{position:fixed;inset:0;z-index:500;overflow:hidden;background:#7a0f12;color:#fff;opacity:0;transition:opacity .7s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+#xg.on{opacity:1}
+#xg.bye{opacity:0;transform:scale(1.04);transition:opacity 1s ease,transform 1s ease}
+#xg .xg-scene{position:absolute;inset:0;width:100%;height:100%;animation:xgSettle 9s ease-out both}
+#xg .xg-light{animation:xgLight 7s ease-in-out infinite alternate}
+#xg .xg-tw{animation:xgTw 2.6s ease-in-out infinite}
+#xg .xg-o{position:absolute;top:0;z-index:1;animation:xgDrop 1.2s cubic-bezier(.2,.85,.3,1.12) var(--s,0s) both}
+#xg .xg-o svg{display:block;overflow:visible;transform-origin:50% 0;animation:xgSway var(--t,4s) ease-in-out var(--d,0s) infinite alternate}
+#xg .xg-d{position:absolute;z-index:2;border-radius:50%;background:radial-gradient(circle,#fff6c8 0,#f6e27a 45%,rgba(246,226,122,0) 70%);opacity:0;animation:xgFloat var(--t,8s) linear var(--d,0s) infinite;pointer-events:none}
+#xg .xg-glow{position:absolute;left:50%;top:46%;width:130vw;height:70vh;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,196,120,.34) 0,rgba(255,150,90,.12) 40%,rgba(255,120,80,0) 70%);animation:xgFade 1.6s .5s both;pointer-events:none;z-index:2}
+#xg .xg-c{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 5vw 7vh;pointer-events:none}
+#xg .xg-m{font:600 clamp(17px,5.2vw,27px)/1 "Montserrat",system-ui,sans-serif;letter-spacing:.5em;padding-left:.5em;color:#f8e3a0;text-shadow:0 2px 8px rgba(70,0,8,.55);animation:xgM 1s .9s cubic-bezier(.2,.8,.3,1) both}
+#xg .xg-w{position:relative;flex:none}
+#xg .xg-w canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#xg .xg-fb{font-family:"Great Vibes","Snell Roundhand","Segoe Script",cursive;color:#f9dc8c;line-height:1.1;white-space:nowrap;text-shadow:0 0 20px rgba(255,190,80,.5),0 3px 8px rgba(70,0,8,.6);animation:xgRise 1s var(--s,1.3s) both}
+#xg .xg-hw{display:flex;align-items:center;gap:12px;margin-top:6px;animation:xgRise .9s var(--s) cubic-bezier(.2,.8,.3,1) both}
+#xg .xg-ln{display:block;width:clamp(26px,9vw,48px);height:1px;background:linear-gradient(90deg,rgba(248,227,160,0),#f8e3a0);transform-origin:right center;animation:xgLine .9s var(--s) ease-out both}
+#xg .xg-ln.r{background:linear-gradient(270deg,rgba(248,227,160,0),#f8e3a0);transform-origin:left center}
+#xg .xg-h{font:600 clamp(12px,3.7vw,17px)/1.3 "Montserrat",system-ui,sans-serif;letter-spacing:.28em;padding-left:.28em;color:#ffeab4;text-transform:uppercase;text-shadow:0 2px 8px rgba(70,0,8,.55)}
+#xg .xg-skip{position:absolute;z-index:4;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center;font:500 10.5px/1 "Montserrat",system-ui,sans-serif;letter-spacing:.22em;color:rgba(255,235,190,.55);animation:xgFade 1s 2.4s both;pointer-events:none}
+#xg .xg-cf{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+@keyframes xgSettle{from{transform:scale(1.07)}to{transform:scale(1)}}
+@keyframes xgLight{from{transform:translate(0,0)}to{transform:translate(-7px,5px)}}
+@keyframes xgDrop{from{transform:translateY(-115%)}to{transform:translateY(0)}}
+@keyframes xgSway{from{transform:rotate(-3.6deg)}to{transform:rotate(3.6deg)}}
+@keyframes xgFloat{0%{opacity:0;transform:translate3d(0,0,0)}18%{opacity:.9}80%{opacity:.6}100%{opacity:0;transform:translate3d(var(--x,0px),-70px,0)}}
+@keyframes xgTw{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes xgM{from{opacity:0;transform:translateY(10px) scale(1.18)}to{opacity:1;transform:none}}
+@keyframes xgRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes xgLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes xgFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#xg *{animation:none!important}#xg .xg-d{display:none}}
+.lite #xg .xg-scene,.lite #xg .xg-light{animation:none}
+
 /* ===== Me: navigation tiles ===== */
 .me-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 #me .me-tile{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
@@ -472,7 +507,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 16 · Christmas theme v2</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 18 · Christmas theme v2</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -603,7 +638,7 @@ function greet(){
 }
 if($("greet"))$("greet").onclick=openNamePicker;
 greet();setInterval(greet,60000);
-setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();setupXmas();setXmas(xmasChoice());showHello();setupInstall();startPending();startAttendanceSetting();festiveOpen()},0);
+setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();setupXmas();setXmas(xmasChoice());if(!xmasGreeting())showHello();setupInstall();startPending();startAttendanceSetting();festiveOpen()},0);
 
 let srDoc=null,srUnsub=null,srDay="",srMsg="";
 function srOpenNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=510&&m<600}
@@ -1869,6 +1904,353 @@ function festiveOpen(force){
   }
 }
 
+
+/* ===== Christmas Day greeting (25 Dec): Merry Christmas + name + Happy New Year ===== */
+function xgName(){
+  let n="";
+  try{n=(gname()||"").trim()}catch(e){}
+  if(!n){try{n=(localStorage.getItem("gfull")||"").trim().split(/\s+/)[0]||""}catch(e){}}
+  n=n.slice(0,24);
+  return n?n.charAt(0).toUpperCase()+n.slice(1):"";
+}
+function xgDue(){
+  try{if(/[?&]xmas=1(&|$)/.test(location.search))return "force"}catch(e){}
+  const d=new Date();
+  if(d.getMonth()!==11||d.getDate()!==25)return "";
+  try{if(localStorage.getItem("xg_"+d.getFullYear()))return ""}catch(e){}
+  return "day";
+}
+function xgScene(){
+  const tw=(x,y,r,d)=>`<circle class="xg-tw" cx="${x}" cy="${y}" r="${r}" fill="#fff2b0" style="animation-delay:${d}s"/>`;
+  const orn=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.32}" fill="#fff" opacity=".55"/>`;
+  const gift=(x,y,w,h,c1,c2)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c1}"/><rect x="${x+w/2-4}" y="${y}" width="8" height="${h}" fill="${c2}"/><rect x="${x}" y="${y+h*.32}" width="${w}" height="7" fill="${c2}"/><ellipse cx="${x+w/2-7}" cy="${y-3}" rx="8" ry="5" fill="${c2}"/><ellipse cx="${x+w/2+7}" cy="${y-3}" rx="8" ry="5" fill="${c2}"/><circle cx="${x+w/2}" cy="${y-1}" r="3.4" fill="${c2}"/></g>`;
+  const tree=[[100,72,"url(#xgGold)",6],[76,116,"url(#xgRed)",6.5],[128,120,"url(#xgGold)",6],[52,170,"url(#xgGold)",7],[100,150,"url(#xgRed)",7],[150,172,"url(#xgRed)",6.5],[30,226,"url(#xgRed)",7],[78,206,"url(#xgGold)",7.5],[128,214,"url(#xgGold)",7],[172,230,"url(#xgGold)",7]].map(o=>orn(o[0],o[1],o[3],o[2])).join("");
+  const lights=[[88,96],[112,100],[64,140],[138,146],[40,196],[114,182],[62,236],[142,246],[100,230],[90,60],[118,134],[160,206]].map((p,i)=>tw(p[0],p[1],2.2,(i*.37).toFixed(2))).join("");
+  const floorDots=Array.from({length:22},(_,i)=>tw(((i*37)%390),(790+((i*53)%48)),1.4+((i*7)%3)*.6,((i*.29)%2.6).toFixed(2))).join("");
+  const bokeh=[[318,70,9],[352,120,6],[290,150,5],[372,34,7],[336,210,8],[300,260,5],[366,300,6],[344,360,9],[314,420,5],[372,430,6]].map(b=>`<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="url(#xgBk)"/>`).join("");
+  return `<svg class="xg-scene" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="xgWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b81f26"/><stop offset=".6" stop-color="#9a1a20"/><stop offset="1" stop-color="#6e0d12"/></linearGradient>
+    <radialGradient id="xgGlowW" cx=".68" cy=".3" r=".75"><stop offset="0" stop-color="#ff7a5c" stop-opacity=".5"/><stop offset="1" stop-color="#ff7a5c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="xgVig" cx=".5" cy=".45" r=".78"><stop offset=".55" stop-color="#2a0005" stop-opacity="0"/><stop offset="1" stop-color="#2a0005" stop-opacity=".62"/></radialGradient>
+    <linearGradient id="xgPane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a7c" stop-opacity=".30"/><stop offset="1" stop-color="#ff9a7c" stop-opacity=".08"/></linearGradient>
+    <linearGradient id="xgFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d0b10"/><stop offset="1" stop-color="#1c0406"/></linearGradient>
+    <linearGradient id="xgTree" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8a4c"/><stop offset=".6" stop-color="#17562f"/><stop offset="1" stop-color="#0b3320"/></linearGradient>
+    <radialGradient id="xgBk"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".85"/><stop offset=".6" stop-color="#f3c04a" stop-opacity=".35"/><stop offset="1" stop-color="#f3c04a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="xgGold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6c4"/><stop offset=".35" stop-color="#e9c35a"/><stop offset=".7" stop-color="#b8862b"/><stop offset="1" stop-color="#7a5416"/></radialGradient>
+    <radialGradient id="xgRed" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".4" stop-color="#d6232b"/><stop offset="1" stop-color="#8f1018"/></radialGradient>
+    <radialGradient id="xgGreen" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8ff0b8"/><stop offset=".4" stop-color="#2fa064"/><stop offset="1" stop-color="#0f5a34"/></radialGradient>
+  </defs>
+  <rect width="390" height="844" fill="url(#xgWall)"/>
+  <rect width="390" height="844" fill="url(#xgGlowW)"/>
+  <g class="xg-light"><g transform="translate(70 0) skewX(-14)" fill="url(#xgPane)">
+    <rect x="215" y="-30" width="74" height="215"/><rect x="299" y="-30" width="74" height="215"/>
+    <rect x="215" y="197" width="74" height="215"/><rect x="299" y="197" width="74" height="215"/>
+  </g></g>
+  ${bokeh}
+  <rect width="390" height="844" fill="url(#xgVig)"/>
+  <rect y="770" width="390" height="74" fill="url(#xgFloor)"/>
+  <rect y="770" width="390" height="2" fill="#ffb98a" opacity=".18"/>
+  ${floorDots}
+  <g transform="translate(6 566)">
+    <rect x="92" y="250" width="16" height="16" fill="#4a2a14"/>
+    <path d="M100 40L44 118H72L22 188H60L0 252H200L140 188H178L128 118H156Z" fill="url(#xgTree)"/>
+    <path d="M100 40L44 118H72L22 188H60L0 252H100Z" fill="#000" opacity=".16"/>
+    <polygon points="100,12 105,26 120,26 108,35 113,49 100,40 87,49 92,35 80,26 95,26" fill="url(#xgGold)"/>
+    ${tree}${lights}
+  </g>
+  ${gift(150,742,64,52,"#c9202a","#f2cf6a")}
+  ${gift(206,764,56,44,"#d8a93c","#b0171f")}
+  ${gift(112,772,46,38,"#e9d8b0","#b0171f")}
+  ${gift(262,780,40,30,"#b0171f","#f2cf6a")}
+</svg>`;
+}
+function xgOrn(kind,r,len,k){
+  const cx=r+6,w=r*2+12,cy=len+5+r,h=cy+r+8,id="xgc"+k;
+  let b="";
+  if(kind==="star"){
+    const p=Array.from({length:10},(_,i)=>{const a=(-90+i*36)*Math.PI/180,q=i%2?r*.45:r;return (cx+q*Math.cos(a)).toFixed(1)+","+(len+r+2+q*Math.sin(a)).toFixed(1)}).join(" ");
+    b=`<polygon points="${p}" fill="url(#xgGold)"/>`;
+    return `<svg width="${w}" height="${len+r*2+6}" viewBox="0 0 ${w} ${len+r*2+6}"><line x1="${cx}" y1="0" x2="${cx}" y2="${len+2}" stroke="#e6c25a" stroke-width="1.4"/>${b}</svg>`;
+  }
+  if(kind==="flake"){
+    const l=[0,60,120].map(a=>`<line x1="${cx}" y1="${len+r+2-r}" x2="${cx}" y2="${len+r+2+r}" stroke="#e9c35a" stroke-width="1.6" stroke-linecap="round" transform="rotate(${a} ${cx} ${len+r+2})"/>`).join("");
+    return `<svg width="${w}" height="${len+r*2+6}" viewBox="0 0 ${w} ${len+r*2+6}"><line x1="${cx}" y1="0" x2="${cx}" y2="${len+2}" stroke="#e6c25a" stroke-width="1.4"/>${l}<circle cx="${cx}" cy="${len+r+2}" r="2.2" fill="#fff0b0"/></svg>`;
+  }
+  const fill={gold:"url(#xgGold)",red:"url(#xgRed)",green:"url(#xgGreen)"}[kind]||"url(#xgGold)";
+  b=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
+  if(kind==="red")b+=`<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><g clip-path="url(#${id})" fill="#f2cf6a">${[-1,0,1].map(i=>`<rect x="${cx-r*2}" y="${cy+i*r*.62-3}" width="${r*4}" height="6" transform="rotate(-32 ${cx} ${cy})"/>`).join("")}</g>`;
+  if(kind==="green")b+=`<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><g clip-path="url(#${id})" fill="none" stroke="#f2cf6a" stroke-width="1.8">${[-1,0,1].map(i=>`<path d="M${cx-r} ${cy+i*r*.45} q${r/2} -${r*.3} ${r} 0 t${r} 0"/>`).join("")}</g>`;
+  if(kind==="gold")b+=Array.from({length:9},(_,i)=>`<circle cx="${(cx+Math.cos(i*2.4)*r*.62*((i%3)+1)/3).toFixed(1)}" cy="${(cy+Math.sin(i*2.4)*r*.62*((i%3)+1)/3).toFixed(1)}" r="1.2" fill="#fff6c4" opacity=".75"/>`).join("");
+  b+=`<ellipse cx="${cx-r*.3}" cy="${cy-r*.34}" rx="${r*.22}" ry="${r*.14}" fill="#fff" opacity=".45" transform="rotate(-35 ${cx-r*.3} ${cy-r*.34})"/>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><line x1="${cx}" y1="0" x2="${cx}" y2="${len+2}" stroke="#e6c25a" stroke-width="1.4"/><rect x="${cx-4}" y="${len-1}" width="8" height="8" rx="1.5" fill="#d4a93c"/>${b}</svg>`;
+}
+function xgSkel(mask,W,H){
+  const img=Uint8Array.from(mask);
+  let list=[];
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(img[i])list.push(i)}
+  const del=[];
+  let changed=true;
+  while(changed){
+    changed=false;
+    for(let step=0;step<2;step++){
+      del.length=0;
+      for(let k=0;k<list.length;k++){
+        const i=list[k];
+        const p2=img[i-W],p3=img[i-W+1],p4=img[i+1],p5=img[i+W+1],p6=img[i+W],p7=img[i+W-1],p8=img[i-1],p9=img[i-W-1];
+        const B=p2+p3+p4+p5+p6+p7+p8+p9;
+        if(B<2||B>6)continue;
+        const A=(p2===0&&p3===1)+(p3===0&&p4===1)+(p4===0&&p5===1)+(p5===0&&p6===1)+(p6===0&&p7===1)+(p7===0&&p8===1)+(p8===0&&p9===1)+(p9===0&&p2===1);
+        if(A!==1)continue;
+        if(step===0){if(p2&&p4&&p6)continue;if(p4&&p6&&p8)continue}
+        else{if(p2&&p4&&p8)continue;if(p2&&p6&&p8)continue}
+        del.push(i);
+      }
+      if(del.length){for(let k=0;k<del.length;k++)img[del[k]]=0;list=list.filter(i=>img[i]);changed=true}
+    }
+  }
+  return img;
+}
+function xgDT(mask,W,H){
+  const d=new Float32Array(W*H),BIG=1e6;
+  for(let i=0;i<W*H;i++)d[i]=mask[i]?BIG:0;
+  for(let y=1;y<H;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!d[i])continue;
+    d[i]=Math.min(d[i],d[i-1]+3,d[i-W-1]+4,d[i-W]+3,d[i-W+1]+4)}
+  for(let y=H-2;y>=0;y--)for(let x=W-2;x>=1;x--){const i=y*W+x;if(!d[i])continue;
+    d[i]=Math.min(d[i],d[i+1]+3,d[i+W+1]+4,d[i+W]+3,d[i+W-1]+4)}
+  for(let i=0;i<W*H;i++)d[i]/=3;
+  return d;
+}
+function xgStrokes(sk,W,H){
+  const vis=new Uint8Array(W*H),off=[-W-1,-W,-W+1,-1,1,W-1,W,W+1];
+  const byX=[];
+  for(let x=1;x<W-1;x++)for(let y=1;y<H-1;y++){const i=y*W+x;if(sk[i])byX.push(i)}
+  const deg=i=>{let c=0;for(let k=0;k<8;k++)if(sk[i+off[k]])c++;return c};
+  const ends=byX.filter(i=>deg(i)===1);
+  const strokes=[];
+  for(let guard=0;guard<20000;guard++){
+    let s=-1;
+    for(let k=0;k<ends.length;k++)if(!vis[ends[k]]){s=ends[k];break}
+    if(s<0)for(let k=0;k<byX.length;k++)if(!vis[byX[k]]){s=byX[k];break}
+    if(s<0)break;
+    const path=[s];vis[s]=1;let cur=s;
+    for(;;){
+      const n=path.length,back=path[Math.max(0,n-7)];
+      let dx=(cur%W)-(back%W),dy=((cur/W)|0)-((back/W)|0);
+      if(n<3){dx=1;dy=0}
+      const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
+      let best=-1,bs=-9;
+      for(let k=0;k<8;k++){
+        const j=cur+off[k];
+        if(!sk[j]||vis[j])continue;
+        const vx=(j%W)-(cur%W),vy=((j/W)|0)-((cur/W)|0);
+        const sc=(vx*dx+vy*dy)/Math.hypot(vx,vy)+(vx===0||vy===0?.05:0);
+        if(sc>bs){bs=sc;best=j}
+      }
+      if(best<0)break;
+      vis[best]=1;path.push(best);cur=best;
+    }
+    strokes.push(path);
+  }
+  return strokes;
+}
+function xgPlan(strokes,dt,W){
+  const big=strokes.filter(s=>s.length>=4),tiny=strokes.filter(s=>s.length<4),P=[];
+  big.forEach(s=>s.forEach((i,k)=>P.push({x:i%W,y:(i/W)|0,r:dt[i],st:k===0?1:0,ex:null})));
+  if(!P.length)return P;
+  tiny.forEach(s=>{
+    const i=s[0],x=i%W,y=(i/W)|0;let bi=0,bd=1e12;
+    for(let g=0;g<P.length;g++){const d=(P[g].x-x)*(P[g].x-x)+(P[g].y-y)*(P[g].y-y);if(d<bd){bd=d;bi=g}}
+    (P[bi].ex||(P[bi].ex=[])).push(...s.map(j=>({x:j%W,y:(j/W)|0,r:dt[j]})));
+  });
+  return P;
+}
+
+function xgInk(text,fs0,o){
+  const dpr=o.dpr,fam='"Great Vibes","Snell Roundhand","Segoe Script",cursive';
+  const c0=document.createElement("canvas"),x0c=c0.getContext("2d");
+  const measure=fs=>{
+    x0c.font=`400 ${fs*dpr}px ${fam}`;
+    const m=x0c.measureText(text),l=m.actualBoundingBoxLeft,r=m.actualBoundingBoxRight,a=m.actualBoundingBoxAscent,d=m.actualBoundingBoxDescent;
+    return{l:isFinite(l)?l:0,r:isFinite(r)&&r>0?r:m.width,a:isFinite(a)&&a>0?a:fs*dpr*.9,d:isFinite(d)?d:fs*dpr*.4};
+  };
+  let fs=fs0,m=measure(fs);
+  const maxW=o.maxW*dpr;
+  if(m.l+m.r>maxW){fs=fs*maxW/(m.l+m.r);m=measure(fs)}
+  const pad=Math.ceil(18*dpr),W=Math.ceil(m.l+m.r+pad*2),H=Math.ceil(m.a+m.d+pad*2),px0=pad+m.l,py0=pad+m.a;
+  // the finished lettering (gradient fill with glow)
+  const T=document.createElement("canvas");T.width=W;T.height=H;
+  const tx=T.getContext("2d");
+  tx.font=`400 ${fs*dpr}px ${fam}`;tx.textBaseline="alphabetic";
+  const gr=tx.createLinearGradient(0,py0-m.a,0,py0+m.d*.4);
+  o.fill.forEach(st=>gr.addColorStop(st[0],st[1]));
+  tx.fillStyle=gr;
+  tx.shadowColor="rgba(70,0,8,.6)";tx.shadowBlur=7*dpr;tx.shadowOffsetY=3*dpr;tx.fillText(text,px0,py0);
+  tx.shadowColor=o.glow;tx.shadowBlur=20*dpr;tx.shadowOffsetY=0;tx.fillText(text,px0,py0);
+  // trace the centre line of every letter (small copy, so it stays quick)
+  const q=Math.min(1,110/(fs*dpr)),tw=Math.max(16,Math.round(W*q)),th=Math.max(16,Math.round(H*q));
+  const S=document.createElement("canvas");S.width=tw;S.height=th;
+  const sx=S.getContext("2d",{willReadFrequently:true});
+  sx.font=`400 ${fs*dpr*q}px ${fam}`;sx.textBaseline="alphabetic";sx.fillStyle="#fff";sx.fillText(text,px0*q,py0*q);
+  const id=sx.getImageData(0,0,tw,th).data,mask=new Uint8Array(tw*th);
+  for(let i=0;i<tw*th;i++)mask[i]=id[i*4+3]>100?1:0;
+  const dtm=xgDT(mask,tw,th),P=xgPlan(xgStrokes(xgSkel(mask,tw,th),tw,th),dtm,tw);
+  // elements
+  const el=document.createElement("div");el.className="xg-w";
+  el.style.width=(W/dpr)+"px";el.style.height=(H/dpr)+"px";el.style.margin="-"+(pad/dpr*.5).toFixed(1)+"px 0";
+  const ink=document.createElement("canvas"),pen=document.createElement("canvas");
+  [ink,pen].forEach(k=>{k.width=W;k.height=H;el.appendChild(k)});
+  const ic=ink.getContext("2d"),pc=pen.getContext("2d");
+  const R=document.createElement("canvas");R.width=W;R.height=H;
+  const rc=R.getContext("2d");rc.fillStyle="#fff";
+  const full=()=>{ic.clearRect(0,0,W,H);ic.globalCompositeOperation="source-over";ic.drawImage(T,0,0)};
+  const LIFT=16,U=[];let acc=0;
+  for(let g=0;g<P.length;g++){if(g&&P[g].st)acc+=LIFT;U.push(g+acc)}
+  const total=P.length?U[P.length-1]:0;
+  let raf=0,off=false;
+  const play=dur=>{
+    if(!P.length){full();return}
+    const t0=performance.now();
+    let g=0,parts=[],lx=0,ly=0,prev=t0,filled=false;
+    const dot=(p,rr)=>{rc.beginPath();rc.arc(p.x/q,p.y/q,rr,0,6.2832);rc.fill()};
+    const reveal=p=>{dot(p,(p.r+1.5)/q);if(p.ex)p.ex.forEach(h=>dot(h,(h.r+1.5)/q))};
+    const glow=(x,y,a)=>{
+      const rad=16*dpr,gg=pc.createRadialGradient(x,y,0,x,y,rad);
+      gg.addColorStop(0,`rgba(255,255,255,${a})`);gg.addColorStop(.25,`rgba(255,240,180,${a*.8})`);gg.addColorStop(1,"rgba(255,200,90,0)");
+      pc.fillStyle=gg;pc.beginPath();pc.arc(x,y,rad,0,6.2832);pc.fill();
+    };
+    reveal(P[0]);
+    const tick=now=>{
+      if(off)return;
+      const e=Math.min(1,(now-t0)/dur),pos=(1-Math.cos(Math.PI*e))/2*total,dt=Math.min(.05,(now-prev)/1000);prev=now;
+      while(g<P.length-1&&U[g+1]<=pos){g++;reveal(P[g])}
+      const p=P[g],lifting=g<P.length-1&&pos-U[g]>1.5,live=e<1&&!lifting;
+      if(e>=1&&!filled){filled=true;full()}
+      else if(!filled){
+        ic.clearRect(0,0,W,H);ic.globalCompositeOperation="source-over";ic.drawImage(R,0,0);
+        ic.globalCompositeOperation="source-in";ic.drawImage(T,0,0);ic.globalCompositeOperation="source-over";
+      }
+      pc.clearRect(0,0,W,H);
+      if(live){
+        lx=p.x/q;ly=p.y/q;
+        for(let k=0;k<2;k++)parts.push({x:lx,y:ly,vx:(Math.random()-.5)*50*dpr,vy:(Math.random()*-60+10)*dpr,l:0,m:.45+Math.random()*.5,s:(.9+Math.random()*1.6)*dpr,c:Math.random()<.5?"255,238,176":"255,212,108"});
+      }
+      pc.globalCompositeOperation="lighter";
+      parts=parts.filter(h=>h.l<h.m);
+      parts.forEach(h=>{
+        h.l+=dt;h.x+=h.vx*dt;h.y+=h.vy*dt;h.vy+=30*dpr*dt;
+        const a=Math.max(0,1-h.l/h.m),r=h.s*(.65+.35*Math.sin(h.l*34));
+        pc.fillStyle=`rgba(${h.c},${a})`;pc.beginPath();pc.arc(h.x,h.y,r,0,6.2832);pc.fill();
+      });
+      if(live)glow(lx,ly,1);
+      else if(e>=1){const fa=1-(now-t0-dur)/260;if(fa>0)glow(lx,ly,fa)}
+      pc.globalCompositeOperation="source-over";
+      if(e<1||parts.length||(now-t0-dur)<260)raf=requestAnimationFrame(tick);
+      else pc.clearRect(0,0,W,H);
+    };
+    raf=requestAnimationFrame(tick);
+  };
+  return{el,play,show:full,cancel:()=>{off=true;cancelAnimationFrame(raf)}};
+}
+
+function xgConfetti(ov,lite){
+  const cv=document.createElement("canvas");cv.className="xg-cf";ov.appendChild(cv);
+  const dpr=Math.min(window.devicePixelRatio||1,2),W=ov.clientWidth,H=ov.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;
+  const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
+  const cols=["#f6e27a","#d4a93c","#fff3d6","#ff6b6b","#4cc489","#ffffff"];
+  let ps=[],run=false,last=0,raf=0,stopped=false;
+  const burst=(n)=>{
+    [-1,1].forEach(side=>{
+      for(let i=0;i<n;i++){
+        const a=(-72+Math.random()*44)*Math.PI/180,sp=620+Math.random()*520;
+        ps.push({x:side<0?-8:W+8,y:H*(.62+Math.random()*.1),vx:Math.cos(a)*sp*(side<0?1:-1),vy:Math.sin(a)*sp,
+          w:5+Math.random()*5,h:3+Math.random()*3,rot:Math.random()*6.28,vr:(Math.random()-.5)*14,c:cols[(Math.random()*cols.length)|0],
+          round:Math.random()<.25,life:0,max:2.3+Math.random()*1.1});
+      }
+    });
+    if(!run){run=true;last=performance.now();raf=requestAnimationFrame(tick)}
+  };
+  const tick=now=>{
+    if(stopped)return;
+    const dt=Math.min(.04,(now-last)/1000);last=now;
+    ctx.clearRect(0,0,W,H);
+    ps=ps.filter(p=>p.life<p.max);
+    ps.forEach(p=>{
+      p.life+=dt;p.vx*=Math.exp(-1.5*dt);p.vy=p.vy*Math.exp(-1.1*dt)+820*dt;
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+      const k=p.life/p.max;ctx.globalAlpha=k>.7?Math.max(0,1-(k-.7)/.3):1;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;
+      if(p.round){ctx.beginPath();ctx.arc(0,0,p.h*.8,0,6.28);ctx.fill()}else ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    ctx.globalAlpha=1;
+    if(ps.length)raf=requestAnimationFrame(tick);else{run=false;ctx.clearRect(0,0,W,H)}
+  };
+  return{burst,stop:()=>{stopped=true;cancelAnimationFrame(raf)}};
+}
+function xmasGreeting(){
+  const due=xgDue();
+  if(!due||$("xg"))return false;
+  if(due==="day"){try{localStorage.setItem("xg_"+new Date().getFullYear(),"1")}catch(e){}}
+  window.__xg=1;
+  const root=document.documentElement,lite=root.classList.contains("lite");
+  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const name=xgName();
+  const fontsReady=Promise.race([
+    (document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('64px "Great Vibes"'),document.fonts.load('600 20px "Montserrat"')]):Promise.resolve(),
+    new Promise(r=>setTimeout(r,1500))
+  ]).catch(()=>{});
+  fontsReady.then(()=>{
+    const vw=window.innerWidth,dpr=Math.min(window.devicePixelRatio||1,lite?1.5:2);
+    const fsX=Math.min(112,Math.max(58,vw*.195)),fsN=Math.min(76,Math.max(40,vw*.135));
+    let wx=null,wn=null;
+    try{wx=xgInk("Christmas",fsX,{dpr,maxW:vw*.92,fill:[[0,"#fff3b0"],[.55,"#f6d77a"],[1,"#d9a53a"]],glow:"rgba(255,190,80,.55)"})}catch(e){wx=null}
+    if(name){try{wn=xgInk(name,fsN,{dpr,maxW:vw*.86,fill:[[0,"#ffffff"],[.6,"#fff0cc"],[1,"#f3d38a"]],glow:"rgba(255,200,110,.5)"})}catch(e){wn=null}}
+    const T1=1300,D1=2600,T2=T1+D1+250,D2=1500;
+    const hs=(name?T2+D2+250:T1+D1+250)/1000;
+    const ov=document.createElement("div");
+    ov.id="xg";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Merry Christmas and a Happy New Year");
+    const ORN=[[4,"star",14,70,0,4.4,.1],[10,"gold",24,120,.15,5,.6],[19,"flake",13,55,.3,3.8,.2],[27,"green",20,90,.2,4.6,1.1],[37,"red",22,135,.35,5.2,.4],
+      [62,"gold",16,80,.25,4.2,.9],[71,"red",24,125,.4,5.4,.3],[80,"star",13,58,.1,3.9,1.4],[88,"gold",27,150,.3,5.8,.7],[96,"flake",12,95,.45,4.1,.2]];
+    const orns=ORN.slice(0,lite?6:10).map((o,i)=>`<div class="xg-o" style="left:${o[0]}%;margin-left:-${o[2]+6}px;--s:${o[4]}s;--t:${o[5]}s;--d:-${o[6]}s">${xgOrn(o[1],o[2],o[3],i)}</div>`).join("");
+    const dust=Array.from({length:lite?10:30},()=>{const z=(2+Math.random()*5).toFixed(1);return `<i class="xg-d" style="left:${(Math.random()*100).toFixed(1)}%;top:${(25+Math.random()*70).toFixed(1)}%;width:${z}px;height:${z}px;--t:${(6+Math.random()*6).toFixed(1)}s;--d:${(Math.random()*6).toFixed(1)}s;--x:${(Math.random()*40-20).toFixed(0)}px"></i>`}).join("");
+    const fb=(t,fs,s)=>`<div class="xg-fb" style="font-size:${fs}px;--s:${s}s">${esc(t)}</div>`;
+    ov.innerHTML=xgScene()+orns+dust+`<div class="xg-glow"></div>
+      <div class="xg-c">
+        <div class="xg-m">MERRY</div>
+        <div id="xgSx">${wx?"":fb("Christmas",fsX,T1/1000)}</div>
+        ${name?`<div id="xgSn">${wn?"":fb(name,fsN,T2/1000)}</div>`:""}
+        <div class="xg-hw" style="--s:${hs}s"><i class="xg-ln" style="--s:${hs}s"></i><span class="xg-h">and a Happy New Year 🎉</span><i class="xg-ln r" style="--s:${hs}s"></i></div>
+      </div>
+      <div class="xg-skip">TAP TO SKIP</div>`;
+    if(wx)ov.querySelector("#xgSx").appendChild(wx.el);
+    if(wn)ov.querySelector("#xgSn").appendChild(wn.el);
+    document.body.appendChild(ov);
+    const hh=ov.querySelector(".xg-h");if(hh&&hh.scrollWidth>ov.clientWidth*.74)hh.style.fontSize="11px";
+    requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add("on")));
+    const cf=calm?null:xgConfetti(ov,lite);
+    const timers=[];let done=false;
+    if(calm){if(wx)wx.show();if(wn)wn.show()}
+    else{
+      if(wx)timers.push(setTimeout(()=>wx.play(D1),T1));
+      if(wn)timers.push(setTimeout(()=>wn.play(D2),T2));
+    }
+    const close=fast=>{
+      if(done)return;done=true;timers.forEach(clearTimeout);
+      if(cf)cf.stop();if(wx)wx.cancel();if(wn)wn.cancel();
+      ov.classList.remove("on");ov.style.transitionDuration=fast?".45s":"1s";ov.classList.add("bye");
+      setTimeout(()=>{ov.remove();window.__xg=0},fast?520:1100);
+    };
+    ov.addEventListener("click",()=>close(true));
+    if(cf){
+      timers.push(setTimeout(()=>cf.burst(lite?14:26),hs*1000+100));
+      timers.push(setTimeout(()=>cf.burst(lite?6:12),hs*1000+1000));
+    }
+    timers.push(setTimeout(()=>close(false),calm?4500:(hs+3.1)*1000));
+  });
+  return true;
+}
 
 /* ===== Attendance on/off (rep switch) and Tools card ===== */
 let attOpen=true;
