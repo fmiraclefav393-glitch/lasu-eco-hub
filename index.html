@@ -251,6 +251,23 @@ body.bb nav{display:none}
 .shr-qr.on{display:block}
 .shr-note{min-height:18px;margin:8px 0 0;text-align:center;font-size:12.5px;color:var(--ac)}
 
+/* ===== Materials: lecturer groups ===== */
+.mh{display:flex;align-items:baseline;gap:8px;margin:18px 0 4px}
+.mh b{font-size:16px}
+.mh span{font-size:12.5px;color:var(--mu)}
+details.lg{margin:8px 0}
+details.lg>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:1px solid var(--bd);background:rgba(var(--acrgb),.07);cursor:pointer;-webkit-tap-highlight-color:transparent}
+details.lg>summary::-webkit-details-marker{display:none}
+.lg-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ac);color:var(--bg);font-size:13px;font-weight:800;flex:none}
+.lg-nm{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-ct{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:rgba(var(--acrgb),.14);color:var(--ac)}
+.lg-ch{width:18px;height:18px;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+details.lg[open]>summary .lg-ch{transform:rotate(180deg)}
+.mcard{margin:8px 0 0 8px}
+.mc-t{font-weight:700;line-height:1.35}
+.mc-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mc-a .b{font-size:13px;padding:6px 14px}
+
 /* ===== Me: navigation tiles ===== */
 .me-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 #me .me-tile{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
@@ -455,7 +472,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 15 · Christmas theme v2</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 16 · Christmas theme v2</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -2332,12 +2349,30 @@ async function renderMat(){
   const items=Object.entries(data).filter(([k,v])=>v&&v.link&&safeUrl(v.link)).map(([k,v])=>({id:k,...v})).sort((a,b)=>b.t-a.t);
   let html=head;
   if(!items.length)html+=`<div class="card"><p class="sub" style="margin:0">Nothing added yet. Check back soon.</p></div>`;
+  const NAT=(a,b)=>String(a.title||"").localeCompare(String(b.title||""),undefined,{numeric:true,sensitivity:"base"});
+  const IN_ORDER=new Set(["Textbooks","Lecture notes","Slides"]);
+  const NOLEC="Lecturer not listed";
+  const lecOf=x=>(x.lec||"").trim()||NOLEC;
+  const initOf=n=>{const w=n.split(/\s+/).filter(t=>t&&!/^(dr|prof|professor|mr|mrs|ms|engr|rev)\.?$/i.test(t));return n===NOLEC?"?":((w[0]||"?")[0]+(w[1]?w[1][0]:"")).toUpperCase()};
+  const actions=x=>`<div class="mc-a"><a class="b h" style="text-decoration:none" href="${esc(x.link)}" target="_blank" rel="noopener">Open</a>${x.tx?`<button class="b h" style="background:none;cursor:pointer" data-tut="${esc(x.id)}">Ask AI tutor</button>`:`<button class="b h" style="background:none;cursor:pointer" data-aim2="${esc(x.id)}">Ask AI</button>`}${isPoster?`<button class="b h" style="background:none;cursor:pointer" data-me="${esc(x.id)}">Edit</button><button class="b c" style="background:none;cursor:pointer" data-md="${esc(x.id)}">Delete</button>`:""}</div>`;
+  const card=x=>`<div class="card mcard"><div class="mc-t">${esc(x.title)}</div>${actions(x)}</div>`;
+  const matOpen=window.__matOpen||(window.__matOpen={});
   CATS.forEach(cat=>{
-    const g=items.filter(x=>x.cat===cat);if(!g.length)return;
-    html+=`<p style="margin:14px 0 4px"><b>${cat}</b></p>`+g.map(x=>`<div class="card"><div class="row"><div><b>${esc(x.title)}</b>${x.lec?`<br><small>${esc(x.lec)}</small>`:""}</div><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="b h" style="text-decoration:none" href="${esc(x.link)}" target="_blank" rel="noopener">Open</a>${x.tx?`<button class="b h" style="background:none;cursor:pointer" data-tut="${esc(x.id)}">Ask AI tutor</button>`:`<button class="b h" style="background:none;cursor:pointer" data-aim2="${esc(x.id)}">Ask AI</button>`}${isPoster?` <button class="b h" style="background:none;cursor:pointer" data-me="${esc(x.id)}">Edit</button> <button class="b c" style="background:none;cursor:pointer" data-md="${esc(x.id)}">Delete</button>`:""}</span></div></div>`).join("");
+    let g=items.filter(x=>x.cat===cat);if(!g.length)return;
+    if(IN_ORDER.has(cat))g=g.slice().sort(NAT);
+    const groups=new Map();
+    g.forEach(x=>{const k=lecOf(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
+    const names=[...groups.keys()].sort((a,b)=>a===NOLEC?1:b===NOLEC?-1:a.localeCompare(b));
+    html+=`<div class="mh"><b>${cat}</b><span>${g.length} ${g.length===1?"item":"items"}</span></div>`;
+    names.forEach(n=>{
+      const list=groups.get(n),key=mview+"|"+cat+"|"+n;
+      const open=key in matOpen?matOpen[key]:g.length<=4;
+      html+=`<details class="lg" data-k="${esc(key)}"${open?" open":""}><summary><span class="lg-av">${esc(initOf(n))}</span><span class="lg-nm">${esc(n)}</span><span class="lg-ct">${list.length}</span><svg class="lg-ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>${list.map(card).join("")}</details>`;
+    });
   });
   html+=`<button class="btn s" id="mr" style="margin-top:12px">Refresh</button>`;
   el.innerHTML=html;
+  el.querySelectorAll("details.lg").forEach(d=>d.addEventListener("toggle",()=>{matOpen[d.dataset.k]=d.open}));
   $("mb").onclick=()=>{mview=null;renderMat()};
   $("mr").onclick=()=>{delete mcache[mview];renderMat()};
   el.querySelectorAll("[data-aim2]").forEach(b=>b.onclick=()=>{
