@@ -2549,7 +2549,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   if(b.dataset.t==="dl")renderDL();
   if(b.dataset.t==="sr")renderStudy();
   if(b.dataset.t==="pl")renderPlan();
-  if(b.dataset.t==="po"&&db&&!isPoster)getDoc(D("config/poster")).then(d=>{pin=d.exists()?d.data().pin:null;renderPoster()}).catch(()=>warn("Can’t reach the database."));
+  if(b.dataset.t==="po"&&db&&!isPoster)getDoc(D("config/poster")).then(d=>{pin=d.exists()?d.data().pin:null;renderPoster()}).catch(()=>{pin="locked";renderPoster()});
 });
 
 const p2=n=>String(n).padStart(2,"0");
@@ -2792,7 +2792,7 @@ function renderPoster(){
     if(pin===undefined){el.innerHTML="<p class=sub>Loading…</p>";return}
     el.innerHTML=`<div class="card"><b>${pin===null?"Set up poster code":"Poster login"}</b><p class="sub">${pin===null?"Choose a code for lecturers and course reps. Share it only with them.":"For lecturers and course reps only."}</p><button class="btn n" id="gsiP" style="margin-bottom:8px">${me?"Signed in as "+esc(me.email||""):"Sign in with Google first"}</button><input id="pp" type="password" placeholder="Poster code"><button class="btn" id="pg">${pin===null?"Save code":"Unlock"}</button><div class="msg" id="pmsg"></div></div>`;
     if($("gsiP"))$("gsiP").onclick=async()=>{
-      try{const {m,a}=await loadAuth();await m.signInWithPopup(a,new m.GoogleAuthProvider());renderPoster()}
+      try{const {m,a}=await loadAuth();await m.signInWithPopup(a,new m.GoogleAuthProvider());pin=undefined;getDoc(D("config/poster")).then(d=>{pin=d.exists()?d.data().pin:null;renderPoster()}).catch(()=>{pin="locked";renderPoster()})}
       catch(x){$("pmsg").textContent="Sign-in didn’t complete. Try again."}
     };
     $("pg").onclick=async()=>{
@@ -3018,7 +3018,7 @@ async function loadAuth(){
   m.onAuthStateChanged(a,u=>{me=u;renderPoster()});
   AU={m,a};return AU;
 }
-const err=()=>{warn("Can’t reach the database. Check your connection.");hideSplash()};
+const err=e=>{console.error("Firestore error:",e&&e.code,e&&e.message);warn("Can’t reach the database ("+((e&&e.code)||"unknown")+").");hideSplash()};
 // Only posters listen to the big collections, so students use very few database reads.
 function startPoster(){
   if(startPoster.on)return;startPoster.on=true;
