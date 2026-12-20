@@ -2801,7 +2801,7 @@ function renderPoster(){
       if(v.length<4){$("pmsg").textContent="Use at least 4 characters.";return}
       if(pin===null){try{await setDoc(D("config/poster"),{pin:v})}catch(x){$("pmsg").textContent="Only the owner can set the poster code. Ask Miracle.";return}isPoster=true;startPoster();renderPoster()}
       else if(v===pin){isPoster=true;startPoster();renderPoster()}
-      else $("pmsg").textContent="Wrong code.";
+      else $("pmsg").textContent="That code didn’t work. Check it, or make sure this Google account has been added as a course rep.";
     };
     return;
   }
