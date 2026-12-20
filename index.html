@@ -507,11 +507,16 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 18 · Christmas theme v2</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 19 · Christmas theme v2</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
 const XMAS_ENABLED=false;
+/* AI buttons: the native share sheet only on phones/tablets; laptops copy + open the site in a new tab */
+const IS_ANDROID=/Android/i.test(navigator.userAgent);
+const CAN_SHARE=!!navigator.share&&(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia("(pointer:coarse)").matches));
+const GPT_URL=IS_ANDROID?"intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end":"https://chatgpt.com/";
+const GPT_TGT=IS_ANDROID?"":' target="_blank" rel="noopener"';
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getFirestore,doc,collection,getDoc,setDoc,updateDoc,deleteDoc,onSnapshot,query,where,getDocs,deleteField,arrayUnion,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {firebaseConfig} from "./firebase-config.js"
@@ -838,16 +843,16 @@ function openTutor(code,matId,item){
   let gemFull=null,gemP=null;
   getDoc(D("mat_text/"+matId)).then(sn=>{if(sn.exists()){gemP=sn.data();gemFull=gemPrompt(gemP,$("gpreset")?$("gpreset").value:"lecturer")}}).catch(()=>{});
   const gemLinks='<a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;max-width:none">Open Gemini</a>'+
-    '<a class="btn n" href="intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end" style="display:block;text-align:center;text-decoration:none;max-width:none;margin-top:6px">Open ChatGPT</a>';
+    '<a class="btn n" href="'+GPT_URL+'"'+GPT_TGT+' style="display:block;text-align:center;text-decoration:none;max-width:none;margin-top:6px">Open ChatGPT</a>';
   $("gpreset").onchange=()=>{if(gemP)gemFull=gemPrompt(gemP,$("gpreset").value)};
   const sendNote=(url,isIntent)=>{
     if(!gemFull){$("gmsg").textContent="Still loading the note. Try again in a second.";return}
     const fallback=()=>{
       try{navigator.clipboard.writeText(gemFull)}catch(e){}
       $("gmsg").textContent="Prompt copied. Paste it into the chat box.";
-      if(isIntent)location.href=url;else window.open(url,"_blank","noopener");
+      if(isIntent&&IS_ANDROID)location.href=url;else window.open(url,"_blank","noopener");
     };
-    if(navigator.share){
+    if(CAN_SHARE){
       navigator.share({text:gemFull})
         .then(()=>{$("gmsg").textContent="Pick the app in the share menu. Your prompt will appear in the chat box."})
         .catch(e=>{if(e&&e.name==="AbortError")return;fallback()});
@@ -856,7 +861,7 @@ function openTutor(code,matId,item){
     fallback();
   };
   $("gemBtn").onclick=()=>sendNote("https://gemini.google.com/app",false);
-  $("gptBtn").onclick=()=>sendNote("intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end",true);
+  $("gptBtn").onclick=()=>sendNote(GPT_URL,true);
   $("tdrop").onclick=async()=>{
     const b=$("tdrop");
     try{
@@ -1791,12 +1796,12 @@ async function sendPack(which){
   const c=COURSES.find(x=>x[0]===packCode);
   const prompt=PACK_PROMPTS[$("pkPrompt").value].text(packCode,c?c[1]:"");
   const app=which==="gem"?"Gemini":"ChatGPT";
-  const url=which==="gem"?"https://gemini.google.com/app":"intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end";
+  const url=which==="gem"?"https://gemini.google.com/app":GPT_URL;
   const md=buildPackMarkdown(packCode,c?c[1]:"",files);
   const fname=packCode.replace(/\s/g,"")+"_study_pack.md";
   const mdFile=new File([md],fname,{type:"text/plain"});
   const summary=`${files.length} file${files.length===1?"":"s"} combined into one Markdown file.`;
-  if(navigator.canShare&&navigator.canShare({files:[mdFile]})){
+  if(CAN_SHARE&&navigator.canShare&&navigator.canShare({files:[mdFile]})){
     try{
       await navigator.share({files:[mdFile],text:prompt});
       msg.textContent=summary+" Pick "+app+" in the share menu, then tap send.";
@@ -1806,7 +1811,7 @@ async function sendPack(which){
   try{await navigator.clipboard.writeText(prompt)}catch(e){}
   const link=URL.createObjectURL(mdFile);
   msg.innerHTML=`${esc(summary)} The prompt is copied. <a href="${link}" download="${esc(fname)}" style="color:var(--ac);font-weight:700">Save ${esc(fname)}</a>, then open ${app} and attach it with the + button and paste the prompt.`;
-  if(which==="gem")window.open(url,"_blank","noopener");else location.href=url;
+  if(which==="gem"||!IS_ANDROID)window.open(url,"_blank","noopener");else location.href=url;
 }
 
 
@@ -2416,9 +2421,9 @@ function openTextbook(code,matId,item){
     const fallback=()=>{
       try{navigator.clipboard.writeText(text)}catch(e){}
       $("tbMsg").textContent="Question and textbook copied. Paste it into the chat.";
-      if(isIntent)location.href=url;else window.open(url,"_blank","noopener");
+      if(isIntent&&IS_ANDROID)location.href=url;else window.open(url,"_blank","noopener");
     };
-    if(navigator.share){
+    if(CAN_SHARE){
       navigator.share({text})
         .then(()=>{$("tbMsg").textContent="Pick the app in the share menu, then tap send."})
         .catch(e=>{if(e&&e.name==="AbortError")return;fallback()});
@@ -2427,7 +2432,7 @@ function openTextbook(code,matId,item){
     fallback();
   };
   $("tbGem").onclick=()=>send("https://gemini.google.com/app",false);
-  $("tbGpt").onclick=()=>send("intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com;end",true);
+  $("tbGpt").onclick=()=>send(GPT_URL,true);
 }
 
 
