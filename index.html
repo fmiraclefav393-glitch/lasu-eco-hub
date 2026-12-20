@@ -474,7 +474,8 @@ html.xmas #xholly,html.xmas #xholly2{display:block}
 .cd-txt{display:flex;flex-direction:column;gap:6px;min-width:0}
 .cd-code{align-self:flex-start;font-size:12px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,var(--bg));padding:3px 9px;border-radius:999px}
 .cd-name{font-size:15px;font-weight:600;color:var(--tx);line-height:1.3}
-.cd-chev{display:flex;color:var(--mu);flex-shrink:0}
+.cd-chev{display:flex;color:var(--mu);flex-shrink:0;margin-left:auto}
+.cd-txt{flex:1;min-width:0}
 .cd-chev svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script></head><body>
 
@@ -2734,7 +2735,7 @@ async function renderMat(){
   if(!db){el.innerHTML="";return}
   if(!mview){
     const ELECTIVE=new Set(["ECO 337","ECO 303"]);
-    const grp=(title,list)=>list.length?`<p style="margin:14px 0 4px"><b>${title}</b></p>`+list.map(([c,t])=>`<div class="cd"><button class="cd-main" data-m="${c}">${courseIcon(c)}<span class="cd-txt"><span class="cd-code">${c}</span><span class="cd-name">${t}</span></span></button><span class="cd-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div>`).join(""):"";
+    const grp=(title,list)=>list.length?`<p style="margin:14px 0 4px"><b>${title}</b></p>`+list.map(([c,t])=>`<div class="cd"><button class="cd-main" data-m="${c}">${courseIcon(c)}<span class="cd-txt"><span class="cd-code">${c}</span><span class="cd-name">${t}</span></span><span class="cd-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button></div>`).join(""):"";
     el.innerHTML=`<p class="sub">Tap a course to see notes, past questions and more.</p>`+grp("Compulsory",COURSES.filter(x=>!ELECTIVE.has(x[0])))+grp("Elective",COURSES.filter(x=>ELECTIVE.has(x[0])));
     el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mview=b.dataset.m;renderMat()});
     return;
@@ -2764,7 +2765,7 @@ async function renderMat(){
     html+=`<div class="mh"><b>${cat}</b><span>${g.length} ${g.length===1?"item":"items"}</span></div>`;
     names.forEach(n=>{
       const list=groups.get(n),key=mview+"|"+cat+"|"+n;
-      const open=key in matOpen?matOpen[key]:g.length<=4;
+      const open=key in matOpen?matOpen[key]:false;
       html+=`<details class="lg" data-k="${esc(key)}"${open?" open":""}><summary><span class="lg-av">${esc(initOf(n))}</span><span class="lg-nm">${esc(n)}</span><span class="lg-ct">${list.length}</span><svg class="lg-ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>${list.map(card).join("")}</details>`;
     });
   });
