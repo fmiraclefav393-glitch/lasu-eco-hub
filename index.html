@@ -1549,6 +1549,7 @@ document.addEventListener("click",e=>{
   if(e.target.id==="padd"){addPending();return}
   if(e.target.closest("#attToggle")){setDoc(D("config/attendance"),{open:!attOpen},{merge:true}).catch(()=>{});return}
   if(e.target.id==="xmasTest"){festiveOpen(true);return}
+  if(e.target.id==="fpSet"){fpRegister();return}
   const a=e.target.closest("[data-pap]"),r=e.target.closest("[data-prej]");
   if(a)approvePending(a.dataset.pap);
   if(r)deleteDoc(D("pending/"+r.dataset.prej));
@@ -2288,7 +2289,7 @@ function startAttendanceSetting(){
 }
 function toolsHTML(){
   return `<div class="card" style="margin-bottom:10px"><div class="row" style="align-items:center"><div style="min-width:0"><b>Live attendance</b><p class="sub" style="margin:2px 0 0">${attOpen?"On: students can mark attendance.":"Off: students see that there is no live attendance."}</p></div><button class="tgl${attOpen?" on":""}" id="attToggle" role="switch" aria-checked="${attOpen}" aria-label="Live attendance on or off"><i></i></button></div>
-</div>`;
+<button class="btn n" id="fpSet" style="max-width:none;margin-top:8px">${localStorage.getItem("poster_fp_id")?"Fingerprint is set up on this phone (set again)":"Set up fingerprint on this phone"}</button></div>`;
 }
 
 
@@ -2515,6 +2516,42 @@ new MutationObserver(applyRoles).observe(document.body,{childList:true,subtree:t
 
 /* ===== Poster: remember this phone once it has been unlocked ===== */
 function posterTrust(){try{if(me)localStorage.setItem("poster_trust",me.uid)}catch(e){}}
+
+
+/* ===== Fingerprint for the poster on this phone (passkey) ===== */
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64u=str=>{let t=str.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
+async function fpRegister(){
+  if(!me){window.alert("Sign in with Google first.");return}
+  if(!window.PublicKeyCredential){window.alert("This phone can’t use fingerprint unlock. Use the poster code.");return}
+  try{
+    const cred=await navigator.credentials.create({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      rp:{name:"300L Economics Class Hub"},
+      user:{id:new TextEncoder().encode(me.uid),name:me.email||"poster",displayName:"Poster"},
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},
+      timeout:60000
+    }});
+    localStorage.setItem("poster_fp_id",b64u(cred.rawId));
+    window.alert("Fingerprint set up on this phone. You can now unlock the poster with it.");
+    renderPoster();
+  }catch(e){window.alert("Fingerprint setup didn’t complete. Try again.")}
+}
+async function fpUnlock(){
+  const id=localStorage.getItem("poster_fp_id");
+  if(!id)return;
+  if(!me){$("pmsg").textContent="Sign in with Google first.";return}
+  try{
+    await navigator.credentials.get({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials:[{type:"public-key",id:unb64u(id)}],
+      userVerification:"required",
+      timeout:60000
+    }});
+    isPoster=true;posterTrust();startPoster();renderPoster();
+  }catch(e){if($("pmsg"))$("pmsg").textContent="Fingerprint didn’t match. Try again, or use the poster code."}
+}
 
 function showPresent(d){
   document.getElementById("pres")?.remove();
@@ -2801,7 +2838,8 @@ function renderPoster(){
   if(!isPoster&&me&&pin&&pin!=="locked"&&localStorage.getItem("poster_trust")===me.uid){isPoster=true;startPoster()}
   if(!isPoster){
     if(pin===undefined){el.innerHTML="<p class=sub>Loading…</p>";return}
-    el.innerHTML=`<div class="card"><b>${pin===null?"Set up poster code":"Poster login"}</b><p class="sub">${pin===null?"Choose a code for lecturers and course reps. Share it only with them.":"For lecturers and course reps only."}</p><button class="btn n" id="gsiP" style="margin-bottom:8px">${me?"Signed in as "+esc(me.email||""):"Sign in with Google first"}</button><input id="pp" type="password" placeholder="Poster code"><button class="btn" id="pg">${pin===null?"Save code":"Unlock"}</button><div class="msg" id="pmsg"></div></div>`;
+    el.innerHTML=`<div class="card"><b>${pin===null?"Set up poster code":"Poster login"}</b><p class="sub">${pin===null?"Choose a code for lecturers and course reps. Share it only with them.":"For lecturers and course reps only."}</p><button class="btn n" id="gsiP" style="margin-bottom:8px">${me?"Signed in as "+esc(me.email||""):"Sign in with Google first"}</button>${localStorage.getItem("poster_fp_id")&&me?'<button class="btn" id="fpU" style="margin-bottom:8px">Unlock with fingerprint</button>':""}<input id="pp" type="password" placeholder="Poster code"><button class="btn" id="pg">${pin===null?"Save code":"Unlock"}</button><div class="msg" id="pmsg"></div></div>`;
+    if($("fpU"))$("fpU").onclick=fpUnlock;
     if($("gsiP"))$("gsiP").onclick=async()=>{
       try{const {m,a}=await loadAuth();await m.signInWithPopup(a,new m.GoogleAuthProvider());pin=undefined;getDoc(D("config/poster")).then(d=>{pin=d.exists()?d.data().pin:null;renderPoster()}).catch(()=>{pin="locked";renderPoster()})}
       catch(x){$("pmsg").textContent="Sign-in didn’t complete. Try again."}
