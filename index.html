@@ -2756,8 +2756,9 @@ async function renderMat(){
   const actions=x=>`<div class="mc-a"><a class="b h" style="text-decoration:none" href="${esc(x.link)}" target="_blank" rel="noopener">Open</a>${x.tx?`<button class="b h" style="background:none;cursor:pointer" data-tut="${esc(x.id)}">Ask AI tutor</button>`:`<button class="b h" style="background:none;cursor:pointer" data-aim2="${esc(x.id)}">Ask AI</button>`}${isPoster?`<button class="b h" style="background:none;cursor:pointer" data-me="${esc(x.id)}">Edit</button><button class="b c" style="background:none;cursor:pointer" data-md="${esc(x.id)}">Delete</button>`:""}</div>`;
   const card=x=>`<div class="card mcard"><div class="mc-t">${esc(x.title)}</div>${actions(x)}</div>`;
   const matOpen=window.__matOpen||(window.__matOpen={});
+  const catOf=x=>{const c=x.cat==="Outline"?"Course outline":x.cat;return CATS.includes(c)?c:"Other"};
   CATS.forEach(cat=>{
-    let g=items.filter(x=>x.cat===cat);if(!g.length)return;
+    let g=items.filter(x=>catOf(x)===cat);if(!g.length)return;
     if(IN_ORDER.has(cat))g=g.slice().sort(NAT);
     if(cat==="Course outline"){html+=`<div class="mh"><b>${cat}</b><span>${g.length} ${g.length===1?"item":"items"}</span></div>`+g.map(card).join("");return}
     const groups=new Map();
