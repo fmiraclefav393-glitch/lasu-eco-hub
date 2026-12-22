@@ -1818,7 +1818,7 @@ async function sendPack(which){
 
 /* ===== Edit a course material (owner) ===== */
 function editMaterial(code,id,x){
-  const CATS=["Lecture notes","Past questions","Textbook","Outline","Slides","Assignment","Other"];
+  const CATS=["Lecture notes","Past questions","Course outline","Textbook","Slides","Assignment","Other"];
   const catOpts=CATS.some(c=>c===x.cat)?CATS:[x.cat||"Other",...CATS];
   openLB(`<div class="card" style="max-width:520px;margin:0 auto;padding:18px">
     <b style="font-size:18px">Edit material</b>
@@ -2719,7 +2719,7 @@ function drawDL(){
     if(x.img){try{const d=await getDoc(D("config/dlimg_"+b.dataset.dle));if(d.exists())dlImgs=[0,1,2].map(i=>d.data()["i"+i]).filter(okImg);drawThumbs()}catch(e){}}
   });
 }
-const CATS=["Past questions","Lecture notes","Slides","Assignments","Textbooks","Other"];
+const CATS=["Past questions","Lecture notes","Course outline","Slides","Assignments","Textbooks","Other"];
 const mcache={};let mview=null;
 const mkey=c=>c.replace(" ","");
 const safeUrl=u=>/^https?:\/\//i.test(u);
@@ -2759,6 +2759,7 @@ async function renderMat(){
   CATS.forEach(cat=>{
     let g=items.filter(x=>x.cat===cat);if(!g.length)return;
     if(IN_ORDER.has(cat))g=g.slice().sort(NAT);
+    if(cat==="Course outline"){html+=`<div class="mh"><b>${cat}</b><span>${g.length} ${g.length===1?"item":"items"}</span></div>`+g.map(card).join("");return}
     const groups=new Map();
     g.forEach(x=>{const k=lecOf(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
     const names=[...groups.keys()].sort((a,b)=>a===NOLEC?1:b===NOLEC?-1:a.localeCompare(b));
