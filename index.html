@@ -2512,6 +2512,10 @@ function applyRoles(){
 }
 new MutationObserver(applyRoles).observe(document.body,{childList:true,subtree:true});
 
+
+/* ===== Poster: remember this phone once it has been unlocked ===== */
+function posterTrust(){try{if(me)localStorage.setItem("poster_trust",me.uid)}catch(e){}}
+
 function showPresent(d){
   document.getElementById("pres")?.remove();
   const cc=COURSES.find(x=>x[0]===d.course);
@@ -2757,9 +2761,12 @@ async function renderMat(){
   const card=x=>`<div class="card mcard"><div class="mc-t">${esc(x.title)}</div>${actions(x)}</div>`;
   const matOpen=window.__matOpen||(window.__matOpen={});
   const catOf=x=>{const c=x.cat==="Outline"?"Course outline":x.cat;return CATS.includes(c)?c:"Other"};
-  CATS.forEach(cat=>{
+  ["Course outline",...CATS.filter(c=>c!=="Course outline")].forEach(cat=>{
     let g=items.filter(x=>catOf(x)===cat);if(!g.length)return;
     if(IN_ORDER.has(cat))g=g.slice().sort(NAT);
+    if(cat==="Past questions"){
+      const key=mview+"|"+cat,open=key in matOpen?matOpen[key]:false;
+      html+=`<div class="mh"><b>${cat}</b><span>${g.length} ${g.length===1?"item":"items"}</span></div><details class="lg" data-k="${esc(key)}"${open?" open":""}><summary><span class="lg-av">PQ</span><span class="lg-nm">Past questions</span><span class="lg-ct">${g.length}</span><svg class="lg-ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div style="padding:4px 0 6px">${g.map(card).join("")}</div></details>`;return}
     if(cat==="Course outline"){html+=`<div class="mh"><b>${cat}</b><span>${g.length} ${g.length===1?"item":"items"}</span></div>`+g.map(card).join("");return}
     const groups=new Map();
     g.forEach(x=>{const k=lecOf(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
@@ -2791,6 +2798,7 @@ async function renderMat(){
 function renderPoster(){
   const el=$("po");
   if(!db){el.innerHTML="";return}
+  if(!isPoster&&me&&pin&&pin!=="locked"&&localStorage.getItem("poster_trust")===me.uid){isPoster=true;startPoster()}
   if(!isPoster){
     if(pin===undefined){el.innerHTML="<p class=sub>Loading…</p>";return}
     el.innerHTML=`<div class="card"><b>${pin===null?"Set up poster code":"Poster login"}</b><p class="sub">${pin===null?"Choose a code for lecturers and course reps. Share it only with them.":"For lecturers and course reps only."}</p><button class="btn n" id="gsiP" style="margin-bottom:8px">${me?"Signed in as "+esc(me.email||""):"Sign in with Google first"}</button><input id="pp" type="password" placeholder="Poster code"><button class="btn" id="pg">${pin===null?"Save code":"Unlock"}</button><div class="msg" id="pmsg"></div></div>`;
@@ -2802,8 +2810,8 @@ function renderPoster(){
       if(!me){$("pmsg").textContent="Sign in with Google first.";return}
       const v=$("pp").value.trim();
       if(v.length<4){$("pmsg").textContent="Use at least 4 characters.";return}
-      if(pin===null){try{await setDoc(D("config/poster"),{pin:v})}catch(x){$("pmsg").textContent="Only the owner can set the poster code. Ask Miracle.";return}isPoster=true;startPoster();renderPoster()}
-      else if(v===pin){isPoster=true;startPoster();renderPoster()}
+      if(pin===null){try{await setDoc(D("config/poster"),{pin:v})}catch(x){$("pmsg").textContent="Only the owner can set the poster code. Ask Miracle.";return}isPoster=true;posterTrust();startPoster();renderPoster()}
+      else if(v===pin){isPoster=true;posterTrust();startPoster();renderPoster()}
       else $("pmsg").textContent="That code didn’t work. Check it, or make sure this Google account has been added as a course rep.";
     };
     return;
