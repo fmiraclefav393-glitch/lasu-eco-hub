@@ -307,6 +307,7 @@ details.lg[open]>summary .lg-ch{transform:rotate(180deg)}
 .me-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 #me .me-tile{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
 #me .me-tile b{font-size:15px}
+#me [hidden]{display:none!important}
 .me-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(var(--acrgb),.14);color:var(--ac)}
 .me-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
@@ -644,7 +645,7 @@ function greet(){
 }
 if($("greet"))$("greet").onclick=openNamePicker;
 greet();setInterval(greet,60000);
-setTimeout(()=>{buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();setupXmas();setXmas(xmasChoice());if(!xmasGreeting())showHello();setupInstall();startPending();startAttendanceSetting();festiveOpen()},0);
+setTimeout(()=>{staffFlag();loadAuth().catch(()=>{});buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();setupXmas();setXmas(xmasChoice());if(!xmasGreeting())showHello();setupInstall();startPending();startAttendanceSetting();festiveOpen()},0);
 
 let srDoc=null,srUnsub=null,srDay="",srMsg="";
 function srOpenNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=510&&m<600}
@@ -1308,6 +1309,7 @@ function renderMe(){
     '<div class="me-grid">'+items.map(([k,t,ic])=>`<button class="card me-tile" data-mt="${k}"><span class="me-ic">${ic}</span><b>${t}</b></button>`).join("")+'</div>'+
     shareCardHTML();
   $("me").querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>goTab(b.dataset.mt));
+  $("me").querySelectorAll('[data-mt="po"]').forEach(b=>b.hidden=!isStaffPhone());
   bindShare();
   drawQR();
   refreshOwnStatus();
@@ -2553,6 +2555,16 @@ async function fpUnlock(){
   }catch(e){if($("pmsg"))$("pmsg").textContent="Fingerprint didn’t match. Try again, or use the poster code."}
 }
 
+
+/* ===== Staff phones: reps and owner only ===== */
+let fpAsked=false;
+function isStaffPhone(){
+  try{return !!(me||localStorage.getItem("poster_trust")||localStorage.getItem("poster_fp_id")||localStorage.getItem("staff_device"))}catch(e){return !!me}
+}
+function staffFlag(){
+  try{if(location.search.indexOf("staff")>=0)localStorage.setItem("staff_device","1")}catch(e){}
+}
+
 function showPresent(d){
   document.getElementById("pres")?.remove();
   const cc=COURSES.find(x=>x[0]===d.course);
@@ -2835,7 +2847,7 @@ async function renderMat(){
 function renderPoster(){
   const el=$("po");
   if(!db){el.innerHTML="";return}
-  if(!isPoster&&me&&pin&&pin!=="locked"&&localStorage.getItem("poster_trust")===me.uid){isPoster=true;startPoster()}
+  if(!isPoster&&me&&pin&&pin!=="locked"&&localStorage.getItem("poster_trust")===me.uid){if(localStorage.getItem("poster_fp_id")){if(!fpAsked){fpAsked=true;fpUnlock()}}else{isPoster=true;startPoster()}}
   if(!isPoster){
     if(pin===undefined){el.innerHTML="<p class=sub>Loading…</p>";return}
     el.innerHTML=`<div class="card"><b>${pin===null?"Set up poster code":"Poster login"}</b><p class="sub">${pin===null?"Choose a code for lecturers and course reps. Share it only with them.":"For lecturers and course reps only."}</p><button class="btn n" id="gsiP" style="margin-bottom:8px">${me?"Signed in as "+esc(me.email||""):"Sign in with Google first"}</button>${localStorage.getItem("poster_fp_id")&&me?'<button class="btn" id="fpU" style="margin-bottom:8px">Unlock with fingerprint</button>':""}<input id="pp" type="password" placeholder="Poster code"><button class="btn" id="pg">${pin===null?"Save code":"Unlock"}</button><div class="msg" id="pmsg"></div></div>`;
