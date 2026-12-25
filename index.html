@@ -37,7 +37,7 @@ small{color:var(--mu)}
 [hidden]{display:none!important}
 #splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg);transition:opacity .5s}
 #splash.out{opacity:0;pointer-events:none}
-#splash img{width:150px;height:150px;filter:drop-shadow(0 14px 26px rgba(17,87,52,.28));animation:pop .45s ease-out both}
+#splash img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 14px 26px rgba(17,87,52,.28));animation:pop .45s ease-out both}
 #splash h2{margin:6px 0 0;font-size:22px;animation:rise .6s .3s both}
 #splash p{margin:0;color:var(--mu);font-size:14px;animation:rise .6s .5s both}
 .bar{width:120px;height:4px;border-radius:9px;background:var(--bd);overflow:hidden;margin-top:10px}
@@ -605,7 +605,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 22 · Study planner</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 23 · Study planner</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -712,7 +712,11 @@ $("ac").innerHTML=opts;
 // ===== MAKE IT YOURS: change these 3 values (logo file name, title, tagline) =====
 const SPLASH={logo:"logo.svg",name:"300L Economics",tagline:"Class Hub · LASU Ojo"};
 // =================================================================================
-$("logo").src=document.documentElement.classList.contains("lite")?"logo-static.svg":SPLASH.logo;$("logo").onerror=()=>{$("logo").style.display="none"};
+/* Santa-hat logo for December 2026; from 1 January the original logo comes back by itself */
+const XMAS_LOGO=(()=>{const d=new Date();return d.getFullYear()===2026&&d.getMonth()===11})();
+const NORMAL_LOGO=document.documentElement.classList.contains("lite")?"logo-static.svg":SPLASH.logo;
+$("logo").onerror=()=>{const l=$("logo");if(XMAS_LOGO&&l.dataset.fb!=="1"){l.dataset.fb="1";l.src=NORMAL_LOGO}else l.style.display="none"};
+$("logo").src=XMAS_LOGO?"logo-xmas.png":NORMAL_LOGO;
 $("spn").textContent=SPLASH.name;$("spt").textContent=SPLASH.tagline;
 let t00=Date.now();let hid=false;
 const hideSplash=()=>{if(hid)return;if(window.__xgPre){window.__xgAfter=hideSplash;return}hid=true;window.__ready=true;setTimeout(()=>{const e=$("splash");e.classList.add("out");setTimeout(()=>e.remove(),600)},Math.max(0,(document.documentElement.classList.contains("lite")?900:2000)-(Date.now()-t00)))};
