@@ -5,6 +5,7 @@
 <title>300L Economics Class Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Playfair+Display:ital,wght@1,600&family=Orbitron:wght@700;900&family=Great+Vibes&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
 <script>try{var n=navigator,L=localStorage.getItem("lite");if(L==="1"||(L===null&&((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))))document.documentElement.classList.add("lite")}catch(e){}try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var _d=new Date();if((_d.getMonth()===11&&_d.getDate()===25)||/[?&]xmas=1(&|$)/.test(location.search)){document.documentElement.classList.add("xgpre");window.__xgPre=true;setTimeout(function(){if(!window.__xg){if(window.__xgRelease)window.__xgRelease();else document.documentElement.classList.remove("xgpre")}},6000)}}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f6b3f">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -499,6 +500,80 @@ html.xmas #xholly,html.xmas #xholly2{display:block}
 .pl-div::before,.pl-div::after{content:"";flex:1;height:1px;background:var(--bd)}
 .pl-msg{font-size:13px;color:#b8862b;line-height:1.4}
 .pl-msg:empty{display:none}
+
+/* ===== Study planner ===== */
+#spw{margin-bottom:12px}
+#spw .sp-card{padding:16px;border-radius:22px}
+.sp-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sp-h b{font-size:18px}
+.sp-chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(var(--acrgb),.14);color:var(--ac);white-space:nowrap}
+.sp-slot{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:16px;border:1px solid var(--bd);background:rgba(var(--acrgb),.05);margin-top:10px}
+.sp-n{width:28px;height:28px;border-radius:50%;background:rgba(var(--acrgb),.16);color:var(--ac);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:6px}
+.sp-f{flex:1;min-width:0}
+.sp-f select{margin:0}
+.sp-t{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.sp-t label{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:3px}
+.sp-t input{margin:0}
+.sp-err{color:#b8862b;font-size:13px;margin:10px 0 0;line-height:1.4}
+.sp-err:empty{display:none}
+.sp-now{display:flex;align-items:center;gap:16px;margin-top:12px;padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(var(--acrgb),.16),transparent 70%),var(--card);border:1px solid var(--bd)}
+.sp-ring{width:86px;height:86px;flex-shrink:0;position:relative}
+.sp-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.sp-ring circle{fill:none;stroke-width:7}
+.sp-ring .tr{stroke:rgba(var(--acrgb),.16)}
+.sp-ring .pg{stroke:var(--ac);stroke-linecap:round;stroke-dasharray:226.2;transition:stroke-dashoffset .9s linear}
+.sp-clk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;color:var(--tx)}
+.sp-clk svg{width:34px;height:34px;transform:none;fill:none;stroke:var(--ac);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sp-nt{min-width:0}
+.sp-nt small{color:var(--ac);font-size:12px;font-weight:800;letter-spacing:.02em}
+.sp-nt .t{font-size:18px;font-weight:800;margin:2px 0;color:var(--tx)}
+.sp-nt .s{font-size:13px;color:var(--mu);line-height:1.45}
+.sp-tl{margin-top:8px}
+.sp-it{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--bd)}
+.sp-it:last-child{border-bottom:0}
+.sp-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--bd);flex-shrink:0}
+.sp-it.live .sp-dot{border-color:var(--ac);background:var(--ac);box-shadow:0 0 0 4px rgba(var(--acrgb),.2)}
+.sp-it.done .sp-dot{border-color:var(--ac);background:rgba(var(--acrgb),.25)}
+.sp-it.done .sp-nm{opacity:.65}
+.sp-nm{flex:1;min-width:0}
+.sp-nm b{display:block}
+.sp-nm small{color:var(--mu);font-size:12.5px}
+.sp-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sp-act .btn{margin:0;max-width:none}
+.sp-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.sp-links button{background:none;border:0;padding:4px 0;font:inherit;font-weight:700;font-size:14px;color:var(--ac);cursor:pointer}
+.sp-links button.warn{color:#b8862b}
+#spw .sp-rv{margin-top:12px;padding:16px;border-radius:22px;border:1px solid rgba(var(--acrgb),.45)}
+.sp-q{font-weight:700;margin:12px 0 6px}
+.sp-dd{border:1px solid var(--gbrd);border-radius:16px;background:var(--ibg);overflow:hidden}
+.sp-dd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;font-weight:600;color:var(--tx)}
+.sp-dd>summary::-webkit-details-marker{display:none}
+.sp-dd>summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.sp-dd[open]>summary svg{transform:rotate(180deg)}
+.sp-ddp{max-height:260px;overflow:auto;padding:4px 12px 10px;border-top:1px solid var(--bd)}
+.sp-g{font-size:12px;font-weight:800;color:var(--ac);margin:10px 0 2px}
+.sp-opt{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--bd);cursor:pointer}
+.sp-opt:last-child{border-bottom:0}
+.sp-opt input{width:20px;height:20px;margin:2px 0 0;flex-shrink:0;accent-color:var(--ac)}
+.sp-opt span{min-width:0}
+.sp-opt b{display:block;font-size:14.5px;word-break:break-word}
+.sp-opt small{color:var(--mu);font-size:12px}
+.sp-ext{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.sp-ext .app-btn{margin-top:0;justify-content:center;padding:11px 8px}
+.sp-b{padding:11px 13px;border-radius:15px;margin-top:8px;line-height:1.55;font-size:14.5px;word-break:break-word}
+.sp-b.ai{background:rgba(var(--acrgb),.1);border:1px solid rgba(var(--acrgb),.28)}
+.sp-b.me{background:var(--card);border:1px solid var(--bd);margin-left:26px}
+.sp-toast{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:140;display:flex;flex-direction:column;gap:2px;padding:13px 44px 13px 15px;border-radius:18px;background:var(--card);color:var(--tx);border:1px solid var(--ac);box-shadow:0 12px 32px rgba(0,0,0,.28);cursor:pointer;animation:sptin .35s ease-out}
+.sp-toast b{font-size:15px}
+.sp-toast span{font-size:13px;color:var(--mu);line-height:1.4}
+.sp-toast button{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--mu);font-size:16px;cursor:pointer}
+@keyframes sptin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.sp-toast{animation:none}.sp-ring .pg{transition:none}}
+
+/* Christmas Day: greeting first, then the normal loading screen */
+html.xgpre,html.xgpre body{background:#7a0f12!important}
+html.xgpre body::before{opacity:0!important}
+html.xgpre body>*:not(#xg){visibility:hidden!important}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script></head><body>
 
 
@@ -530,7 +605,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 19 · Christmas theme v2</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 22 · Study planner</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -639,8 +714,8 @@ const SPLASH={logo:"logo.svg",name:"300L Economics",tagline:"Class Hub · LASU O
 // =================================================================================
 $("logo").src=document.documentElement.classList.contains("lite")?"logo-static.svg":SPLASH.logo;$("logo").onerror=()=>{$("logo").style.display="none"};
 $("spn").textContent=SPLASH.name;$("spt").textContent=SPLASH.tagline;
-const t00=Date.now();let hid=false;
-const hideSplash=()=>{if(hid)return;hid=true;window.__ready=true;setTimeout(()=>{const e=$("splash");e.classList.add("out");setTimeout(()=>e.remove(),600)},Math.max(0,(document.documentElement.classList.contains("lite")?900:2000)-(Date.now()-t00)))};
+let t00=Date.now();let hid=false;
+const hideSplash=()=>{if(hid)return;if(window.__xgPre){window.__xgAfter=hideSplash;return}hid=true;window.__ready=true;setTimeout(()=>{const e=$("splash");e.classList.add("out");setTimeout(()=>e.remove(),600)},Math.max(0,(document.documentElement.classList.contains("lite")?900:2000)-(Date.now()-t00)))};
 setTimeout(()=>{hideSplash();if(!boardReady&&db)warn("Still connecting… check your internet.")},4000);
 (()=>{
   let pref=null;try{pref=localStorage.getItem("lite")}catch(e){}
@@ -666,19 +741,20 @@ function greet(){
 }
 if($("greet"))$("greet").onclick=openNamePicker;
 greet();setInterval(greet,60000);
-setTimeout(()=>{staffFlag();loadAuth().catch(()=>{});buildBottomBar();plSchedule();showOnboard();fillMe();setupRegHints();setupXmas();setXmas(xmasChoice());if(!xmasGreeting())showHello();setupInstall();startPending();startAttendanceSetting();festiveOpen()},0);
+setTimeout(()=>{staffFlag();loadAuth().catch(()=>{});buildBottomBar();plSchedule();spSchedule();showOnboard();fillMe();setupRegHints();setupXmas();setXmas(xmasChoice());if(!xmasGreeting()){xgRelease();showHello()}setupInstall();startPending();startAttendanceSetting();festiveOpen()},0);
 
 let srDoc=null,srUnsub=null,srDay="",srMsg="";
 function srOpenNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=510&&m<600}
 const srText=s=>/^https:\/\//i.test(s)?`<a href="${esc(s)}" target="_blank" rel="noopener" style="color:var(--ac);word-break:break-all">${esc(s)}</a>`:esc(s);
 function renderStudy(){
+  spEnsure();drawPlanner();
   const day=ymd(new Date());
-  if(!db){$("sr").innerHTML='<div class="card"><b>Study room</b><p class="sub">Connecting…</p></div>';return}
+  if(!db){$("srRoom").innerHTML='<div class="card"><b>Study room</b><p class="sub">Connecting…</p></div>';return}
   if(srDay!==day||!srUnsub){if(srUnsub)srUnsub();srDay=day;srDoc=null;srUnsub=onSnapshot(D("studyRooms/"+day),d=>{srDoc=d.exists()?d.data():{};drawStudy()},err)}
   drawStudy();
 }
 function drawStudy(){
-  const el=$("sr");if(!el||el.hidden)return;
+  spEnsure();const el=$("srRoom");if(!el||$("sr").hidden)return;
   const r=srDoc||{},items=(r.items||[]).slice().sort((a,b)=>b.t-a.t),keep=$("srX")?$("srX").value:"";
   const KL={q:"Question",l:"Link",n:"Note"};
   el.innerHTML=`<div class="card">
@@ -715,6 +791,356 @@ function drawStudy(){
     const cc=r.course&&COURSES.find(c=>c[0]===r.course);
     askAI({course:r.course||"Economics",courseTitle:cc?cc[1]:"",kind:"Study room question",title:r.topic||"Study room",text:it.text,note:"",tip:""},"deep");
   });
+}
+
+/* ===== Study planner: up to 3 courses today, a live countdown, and a 30-minute review before the next course ===== */
+const SP_KEY="sp_plan",SP_LAST="sp_last",SP_REV=30;
+let spEdit=false,spKey="",spRevSid=null,spRevAuto="",spTimers=[],spOpts={},spChat={};
+const spDay=()=>ymd(new Date());
+const spMs=t=>{const a=String(t).split(":").map(Number),d=new Date();d.setHours(a[0]||0,a[1]||0,0,0);return d.getTime()};
+const spCname=c=>{const k=COURSES.find(y=>y[0]===c);return k?k[1]:""};
+const spClock=ms=>{ms=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(ms/3600),m=Math.floor(ms%3600/60),s=ms%60;return h?h+":"+p2(m)+":"+p2(s):p2(m)+":"+p2(s)};
+function spLoad(){try{const p=JSON.parse(localStorage.getItem(SP_KEY)||"null");return p&&p.day===spDay()&&Array.isArray(p.sessions)&&p.sessions.length?p:null}catch(e){return null}}
+function spSave(p){try{localStorage.setItem(SP_KEY,JSON.stringify(p))}catch(e){}}
+function spEnsure(){const sr=$("sr");if(sr&&(!$("spw")||!$("srRoom")))sr.innerHTML='<div id="spw"></div><div id="srRoom"></div>'}
+function spPicks(p,sid){p.picks=p.picks||{};return p.picks[sid]||(p.picks[sid]={m:[],f:[],n:""})}
+function spTimeline(p){
+  const s=p.sessions.slice().sort((a,b)=>spMs(a.s)-spMs(b.s));
+  return s.map((x,i)=>{
+    const st=spMs(x.s),en=spMs(x.e),nx=s[i+1]||null,ns=nx?spMs(nx.s):null;
+    const ws=nx?Math.max(en,ns-SP_REV*60000):en,we=nx?ns:en+SP_REV*60000;
+    return {...x,st,en,next:nx,ns,ws,we,hasRev:we>ws};
+  });
+}
+function spState(tl,t){
+  if(t<tl[0].st)return {k:"before",i:0};
+  for(let i=0;i<tl.length;i++){
+    const x=tl[i];
+    if(t>=x.st&&t<x.en)return {k:"study",i};
+    if(x.hasRev&&t>=x.ws&&t<x.we)return {k:"review",i};
+    if(x.next&&t>=x.en&&t<x.ws)return {k:"break",i};
+  }
+  return {k:"done",i:tl.length-1};
+}
+function spEvents(tl){
+  const ev=[];
+  tl.forEach(x=>{
+    ev.push({key:"s"+x.id,at:x.st,title:x.course+" study time",body:"Your "+x.course+" session starts now and runs until "+tm(x.en)+"."});
+    if(x.next&&x.ws>x.en)ev.push({key:"e"+x.id,at:x.en,title:"Time’s up for "+x.course,body:"Good work. Take a break. Your review opens at "+tm(x.ws)+"."});
+    if(x.hasRev){
+      const mins=Math.round((x.we-x.ws)/60000);
+      ev.push({key:"r"+x.id,at:x.ws,
+        title:x.next?mins+" minutes to "+x.next.course:x.course+" review time",
+        body:x.next?"Drop the materials you used for "+x.course+" and get quizzed before "+x.next.course+" starts.":"Drop the materials you used for "+x.course+" and get quizzed while it’s fresh."});
+    }
+  });
+  return ev;
+}
+function spNotify(title,body,tag){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  const opts={body,icon:"icon-192.png",tag,renotify:true,vibrate:[120,60,120]};
+  const fb=()=>{try{new Notification(title,opts)}catch(e){}};
+  if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opts)).catch(fb);else fb();
+}
+function spToast(title,body){
+  const old=document.getElementById("sptoast");if(old)old.remove();
+  const el=document.createElement("div");el.id="sptoast";el.className="sp-toast";el.setAttribute("role","status");
+  el.innerHTML=`<b>${esc(title)}</b><span>${esc(body)}</span><button type="button" aria-label="Dismiss">✕</button>`;
+  el.onclick=e=>{const dismiss=e.target.tagName==="BUTTON";el.remove();if(!dismiss)goTab("sr")};
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),25000);
+  try{navigator.vibrate&&navigator.vibrate([80,40,80])}catch(e){}
+}
+function spFire(key,quiet){
+  const p=spLoad();if(!p)return;
+  p.notified=p.notified||{};if(p.notified[key])return;
+  const ev=spEvents(spTimeline(p)).find(e=>e.key===key);if(!ev)return;
+  p.notified[key]=1;spSave(p);
+  if(document.visibilityState==="visible")spToast(ev.title,ev.body);
+  else if(!quiet)spNotify(ev.title,ev.body,"sp-"+key);
+  if($("spw")&&$("sr")&&!$("sr").hidden)spTick();
+}
+function spSchedule(){
+  spTimers.forEach(clearTimeout);spTimers=[];
+  const p=spLoad();if(!p)return;
+  const tl=spTimeline(p),now=Date.now(),notified=p.notified||{};
+  spEvents(tl).forEach(ev=>{
+    if(notified[ev.key])return;
+    const ms=ev.at-now;
+    if(ms>0&&ms<2147000000)spTimers.push(setTimeout(()=>spFire(ev.key),ms));
+    else if(ev.key[0]==="r"){const x=tl.find(t=>t.id===ev.key.slice(1));if(x&&now<x.we)spFire(ev.key,true)}
+  });
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){spSchedule();spTick()}});
+setInterval(()=>{spTick()},1000);
+
+/* --- form --- */
+function spFormHTML(p){
+  const last=(()=>{try{return JSON.parse(localStorage.getItem(SP_LAST)||"[]")}catch(e){return []}})();
+  const cur=p?p.sessions.slice().sort((a,b)=>spMs(a.s)-spMs(b.s)):[];
+  const d=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+  const rows=[0,1,2].map(i=>{const v=cur[i]||{};return `<div class="sp-slot"><div class="sp-n">${i+1}</div><div class="sp-f">
+    <select class="sp-c" aria-label="Course ${i+1}"><option value="">${i?"Add a course (optional)":"Choose a course…"}</option>${COURSES.map(c=>`<option value="${c[0]}"${c[0]===v.course?" selected":""}>${c[0]} · ${esc(c[1])}</option>`).join("")}</select>
+    <div class="sp-t"><label>From<input type="time" class="sp-s" value="${v.s||""}"></label><label>To<input type="time" class="sp-e" value="${v.e||""}"></label></div></div></div>`}).join("");
+  return `<div class="card sp-card">
+    <div class="sp-h"><b>Study planner</b><span class="sp-chip">${esc(d)}</span></div>
+    <p class="sub" style="margin:4px 0 0">Pick up to 3 courses and a study time for each. When one ends, you get a ${SP_REV}-minute review before the next, where the AI quizzes you on what you studied.</p>
+    ${rows}
+    <p class="sp-err" id="sperr" role="alert"></p>
+    <button class="btn" id="spgo" style="max-width:none;margin-top:12px">${p?"Save changes":"Start my plan"}</button>
+    ${p?'<button class="btn n" id="spcancel" style="max-width:none;margin-top:6px">Cancel</button>':(last.length?'<button class="btn n" id="spprev" style="max-width:none;margin-top:6px">Use my last plan’s courses and times</button>':"")}
+  </div>`;
+}
+function spBindForm(w){
+  const slots=[...w.querySelectorAll(".sp-slot")];
+  const err=m=>{$("sperr").textContent=m};
+  if($("spprev"))$("spprev").onclick=()=>{
+    let last=[];try{last=JSON.parse(localStorage.getItem(SP_LAST)||"[]")}catch(e){}
+    slots.forEach((r,i)=>{const v=last[i]||{course:"",s:"",e:""};r.querySelector(".sp-c").value=v.course;r.querySelector(".sp-s").value=v.s;r.querySelector(".sp-e").value=v.e});
+  };
+  if($("spcancel"))$("spcancel").onclick=()=>{spEdit=false;drawPlanner()};
+  $("spgo").onclick=()=>{
+    const rows=slots.map((r,i)=>({n:i+1,course:r.querySelector(".sp-c").value,s:r.querySelector(".sp-s").value,e:r.querySelector(".sp-e").value})).filter(r=>r.course||r.s||r.e);
+    if(!rows.length)return err("Choose at least one course and its study time.");
+    for(const r of rows){
+      if(!r.course||!r.s||!r.e)return err("Row "+r.n+": choose the course and both times.");
+      if(spMs(r.e)<=spMs(r.s))return err("Row "+r.n+": the end time must be after the start time.");
+      if(spMs(r.e)<=Date.now())return err("Row "+r.n+" has already ended. Pick a time later today.");
+    }
+    if(new Set(rows.map(r=>r.course)).size!==rows.length)return err("Pick a different course for each row.");
+    const sorted=rows.slice().sort((a,b)=>spMs(a.s)-spMs(b.s));
+    for(let i=1;i<sorted.length;i++)if(spMs(sorted[i].s)<spMs(sorted[i-1].e))return err(sorted[i-1].course+" and "+sorted[i].course+" overlap. Move one of them.");
+    const old=spLoad();
+    const plan={day:spDay(),sessions:sorted.map(r=>({id:r.course.replace(/\s/g,""),course:r.course,s:r.s,e:r.e})),picks:(old&&old.picks)||{},notified:{}};
+    spSave(plan);
+    try{localStorage.setItem(SP_LAST,JSON.stringify(sorted.map(r=>({course:r.course,s:r.s,e:r.e}))))}catch(e){}
+    spEdit=false;spRevSid=null;spRevAuto="";spSchedule();drawPlanner();
+  };
+}
+
+/* --- main view --- */
+const SP_CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const SP_CHEV='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+function drawPlanner(){
+  const w=$("spw");if(!w)return;
+  const p=spLoad();
+  if(!p||spEdit){w.innerHTML=spFormHTML(p);spBindForm(w);spKey="form";return}
+  const tl=spTimeline(p),now=Date.now(),st=spState(tl,now),x=tl[st.i];
+  spKey=st.k+":"+st.i;
+  if(st.k==="review"&&spRevAuto!==x.id){spRevAuto=x.id;spRevSid=x.id}
+  const alerts=("Notification" in window)&&Notification.permission==="granted";
+  let lab,ttl,sub,ring=true;
+  if(st.k==="before"){lab="Up next";ttl=x.course;sub=`Starts at ${tm(x.st)} and runs until ${tm(x.en)}.`}
+  else if(st.k==="study"){lab="Studying now";ttl=x.course;sub=`${esc(spCname(x.course))} until ${tm(x.en)}.`+(x.next?` Next: ${x.next.course} at ${tm(x.ns)}.`:"")}
+  else if(st.k==="break"){lab="Break";ttl="Rest up";sub=`Your ${x.course} review opens at ${tm(x.ws)}.`}
+  else if(st.k==="review"){lab="Review time";ttl=x.course+" review";sub=x.next?`${x.next.course} starts at ${tm(x.ns)}. Drop what you studied below.`:`Wrap up ${x.course}. Drop what you studied below.`}
+  else{lab="Plan complete";ttl="Nice work today";sub=`You planned ${tl.length} course${tl.length===1?"":"s"} today. Plan a new day tomorrow.`;ring=false}
+  const items=tl.map((t,i)=>{
+    const live=(i===st.i&&(st.k==="study"||st.k==="review"||st.k==="break")),done=st.k==="done"||i<st.i;
+    const tag=live?(st.k==="study"?"Studying now":st.k==="review"?"Review open":"Break"):done?"Done":"Upcoming";
+    return `<div class="sp-it ${live?"live":done?"done":""}"><span class="sp-dot"></span><div class="sp-nm"><b>${esc(t.course)}</b><small>${tm(t.st)} – ${tm(t.en)} · ${tag}</small></div>${now>=t.st?`<button class="b n" data-rv="${esc(t.id)}" style="cursor:pointer">Review</button>`:""}</div>`;
+  }).join("");
+  w.innerHTML=`<div class="card sp-card">
+    <div class="sp-h"><b>Study planner</b><span class="sp-chip">Today</span></div>
+    <div class="sp-now">
+      <div class="sp-ring">${ring?`<svg viewBox="0 0 86 86"><circle class="tr" cx="43" cy="43" r="36"/><circle class="pg" id="sppg" cx="43" cy="43" r="36" style="stroke-dashoffset:226.2"/></svg><div class="sp-clk" id="spclk"></div>`:`<div class="sp-clk">${SP_CHECK}</div>`}</div>
+      <div class="sp-nt"><small>${lab}</small><div class="t">${esc(ttl)}</div><div class="s">${sub}</div></div>
+    </div>
+    <div class="sp-tl">${items}</div>
+    <div class="sp-act">
+      <button class="btn s" id="spcal">Add to calendar</button>
+      ${alerts?'<button class="btn s" id="spedit">Edit plan</button>':'<button class="btn s" id="spperm">Turn on alerts</button>'}
+    </div>
+    <div class="sp-links">${alerts?"":'<button id="spedit">Edit plan</button>'}<button id="spclear" class="warn">Clear plan</button></div>
+    <p class="sub" id="spmsg" style="margin:8px 0 0">Alerts appear while the app is open or in the background. To be reminded even when the app is closed, tap Add to calendar.</p>
+  </div>${spRevSid&&tl.some(t=>t.id===spRevSid)?spReviewHTML(p,tl,spRevSid):""}`;
+  spBindMain(w,p,tl);
+  if(ring)spUpdateClock(tl,st,now);
+  if(spRevSid&&tl.some(t=>t.id===spRevSid))spBindReview(spRevSid);
+}
+function spUpdateClock(tl,st,now){
+  const x=tl[st.i],clk=$("spclk"),pg=$("sppg");if(!clk||!pg)return;
+  let remain,prog;
+  if(st.k==="before"){remain=x.st-now;prog=0}
+  else if(st.k==="study"){remain=x.en-now;prog=(now-x.st)/(x.en-x.st)}
+  else if(st.k==="break"){remain=x.ws-now;prog=(now-x.en)/Math.max(1,x.ws-x.en)}
+  else{remain=x.we-now;prog=(now-x.ws)/Math.max(1,x.we-x.ws)}
+  clk.textContent=spClock(remain);
+  pg.style.strokeDashoffset=String(226.2*(1-Math.min(1,Math.max(0,prog))));
+}
+function spTick(){
+  const sr=$("sr");if(!sr||sr.hidden||!$("spw"))return;
+  const p=spLoad();
+  if(!p){if(spKey!=="form"){spEdit=false;drawPlanner()}return}
+  if(spEdit)return;
+  const tl=spTimeline(p),now=Date.now(),st=spState(tl,now),k=st.k+":"+st.i;
+  if(k!==spKey){drawPlanner();return}
+  spUpdateClock(tl,st,now);
+}
+function spBindMain(w,p,tl){
+  w.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>{spRevSid=b.dataset.rv;drawPlanner();const r=$("sprv");if(r)r.scrollIntoView({behavior:"smooth",block:"start"})});
+  if($("spedit"))$("spedit").onclick=()=>{spEdit=true;drawPlanner()};
+  if($("spclear"))$("spclear").onclick=()=>{try{localStorage.removeItem(SP_KEY)}catch(e){}spEdit=false;spRevSid=null;spRevAuto="";spSchedule();drawPlanner()};
+  if($("spcal"))$("spcal").onclick=spExport;
+  if($("spperm"))$("spperm").onclick=async()=>{
+    const m=$("spmsg");
+    if(!("Notification" in window)){m.textContent="This browser doesn’t support notifications. Tap Add to calendar instead.";return}
+    const r=await Notification.requestPermission();
+    if(r==="granted"){spSchedule();drawPlanner()}
+    else m.textContent="Notifications are blocked. Turn them on for Chrome in your phone’s settings, or tap Add to calendar.";
+  };
+}
+
+/* --- calendar export (alerts that work even when the app is closed) --- */
+const spIcsT=s=>String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+const spIcsD=ms=>{const d=new Date(ms);return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+"T"+p2(d.getHours())+p2(d.getMinutes())+"00"};
+function spIcs(p){
+  const tl=spTimeline(p),stamp=new Date().toISOString().replace(/[-:]|\.\d{3}/g,""),link=location.origin+location.pathname,ev=[];
+  const vev=(uid,a,b,sum,desc)=>["BEGIN:VEVENT","UID:"+uid+"@classhub","DTSTAMP:"+stamp,"DTSTART:"+spIcsD(a),"DTEND:"+spIcsD(b),"SUMMARY:"+spIcsT(sum),"DESCRIPTION:"+spIcsT(desc),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+spIcsT(sum),"TRIGGER:PT0M","END:VALARM","END:VEVENT"];
+  tl.forEach(x=>{
+    ev.push(...vev(p.day+"-"+x.id+"-study",x.st,x.en,"Study: "+x.course,x.course+" · "+spCname(x.course)));
+    if(x.hasRev)ev.push(...vev(p.day+"-"+x.id+"-review",x.ws,x.we,"Review "+x.course+(x.next?" · "+x.next.course+" soon":""),"Open the app, drop the materials you used and get quizzed. "+link));
+  });
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//300L Economics Class Hub//Study planner//EN","CALSCALE:GREGORIAN",...ev,"END:VCALENDAR"].join("\r\n");
+}
+async function spExport(){
+  const p=spLoad();if(!p)return;
+  const file=new File([spIcs(p)],"study-plan-"+p.day+".ics",{type:"text/calendar"}),m=$("spmsg");
+  if(CAN_SHARE&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:"Study plan"});if(m)m.textContent="Choose your calendar app to add the plan with alerts.";return}
+    catch(e){if(e&&e.name==="AbortError")return}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+  if(m)m.textContent="Plan saved as a calendar file. Open it to add the study times and alerts to your calendar.";
+}
+
+/* --- review panel: drop the materials you used, then get quizzed --- */
+function spReviewHTML(p,tl,sid){
+  const x=tl.find(t=>t.id===sid),pk=spPicks(p,sid);
+  const inApp=tutorOn&&TUTOR_KEY&&!TUTOR_KEY.includes("PASTE");
+  return `<div class="card sp-rv" id="sprv">
+    <div class="sp-h"><b>Review · ${esc(x.course)}</b><button class="b n" id="sprvx" style="cursor:pointer">Close</button></div>
+    <p class="sub" style="margin:4px 0 0">${x.next?`Quiz yourself before ${esc(x.next.course)} starts at ${tm(x.ns)}.`:"Quiz yourself while it is fresh."}</p>
+    <div class="sp-q">Which materials did you use?</div>
+    <details class="sp-dd" id="spdd"><summary><span id="spsel">Choose materials</span>${SP_CHEV}</summary><div class="sp-ddp" id="spddp"><p class="sub" style="margin:8px 0">Loading…</p></div></details>
+    <label class="sub" for="spnote" style="display:block;margin-top:10px">Anything else you covered (optional)</label>
+    <textarea id="spnote" rows="2" placeholder="e.g. elasticity, consumer surplus">${esc(pk.n||"")}</textarea>
+    <label class="b n" style="display:inline-block;margin-top:6px;cursor:pointer">+ Add a file I used<input type="file" id="spadd" multiple accept="application/pdf,.doc,.docx,.ppt,.pptx,.txt" hidden></label>
+    <span class="sub" id="spaddm" style="margin-left:8px"></span>
+    ${inApp?`<button class="btn" id="spquiz" style="max-width:none;margin-top:12px">Quiz me here</button><div id="spchat"></div>`:""}
+    <div class="sp-q" style="margin-top:14px">${inApp?"Or quiz me in another AI":"Quiz me in an AI app"}</div>
+    <div class="sp-ext"><button class="app-btn" id="spgem">${GEM_ICON}<span>Gemini</span></button><button class="app-btn" id="spgpt">${GPT_ICON}<span>ChatGPT</span></button></div>
+    <p class="sub" id="spxm" style="margin:8px 0 0">The prompt lists what you studied. Attach the files inside the AI app for the best questions.</p>
+  </div>`;
+}
+async function spMatItems(course){
+  if(spOpts[course])return spOpts[course];
+  let data;try{data=await loadMat(course)}catch(e){return []}
+  const order=["Course outline","Lecture notes","Slides","Textbooks","Past questions","Assignments","Other"],rk=c=>{const i=order.indexOf(c);return i<0?9:i};
+  const items=Object.entries(data).filter(([k,v])=>v&&v.link&&safeUrl(v.link)).map(([k,v])=>({id:k,...v}));
+  items.sort((a,b)=>rk(a.cat)-rk(b.cat)||String(a.title||"").localeCompare(String(b.title||""),undefined,{numeric:true}));
+  return spOpts[course]=items;
+}
+function spSelCount(){
+  const n=document.querySelectorAll("#spddp input:checked").length,t=$("spsel");
+  if(t)t.textContent=n?n+" selected":"Choose materials";
+}
+async function spDrawOpts(sid){
+  const p=spLoad(),box=$("spddp");if(!p||!box)return;
+  const x=p.sessions.find(s=>s.id===sid),pk=spPicks(p,sid);
+  const [mats,files]=await Promise.all([spMatItems(x.course),packList(x.course).catch(()=>[])]);
+  if(!$("spddp"))return;
+  const mrow=m=>`<label class="sp-opt"><input type="checkbox" data-pm="${esc(m.id)}"${pk.m.includes(m.id)?" checked":""}><span><b>${esc(m.title||"Untitled")}</b><small>${esc(m.cat||"Other")}${m.lec?" · "+esc(m.lec):""}${m.tx?" · AI-ready":""}</small></span></label>`;
+  const frow=f=>`<label class="sp-opt"><input type="checkbox" data-pf="${esc(f.id)}"${pk.f.includes(f.id)?" checked":""}><span><b>${esc(f.name)}</b><small>${f.text?"My file · readable":"My file · no readable text"}</small></span></label>`;
+  box.innerHTML=(mats.length?'<div class="sp-g">From the course</div>'+mats.map(mrow).join(""):`<p class="sub" style="margin:8px 0">No course materials are listed for ${esc(x.course)} yet.</p>`)+(files.length?'<div class="sp-g">My files on this phone</div>'+files.map(frow).join(""):"");
+  box.querySelectorAll("input").forEach(c=>c.onchange=()=>{
+    const q=spLoad();if(!q)return;const k=spPicks(q,sid);
+    k.m=[...box.querySelectorAll("[data-pm]:checked")].map(i=>i.dataset.pm);
+    k.f=[...box.querySelectorAll("[data-pf]:checked")].map(i=>i.dataset.pf);
+    spSave(q);spSelCount();
+  });
+  spSelCount();
+}
+function spBindReview(sid){
+  $("sprvx").onclick=()=>{spRevSid=null;drawPlanner()};
+  $("spnote").onchange=()=>{const q=spLoad();if(!q)return;spPicks(q,sid).n=$("spnote").value.trim().slice(0,300);spSave(q)};
+  $("spadd").onchange=async e=>{
+    const q=spLoad();if(!q)return;const x=q.sessions.find(s=>s.id===sid),k=spPicks(q,sid),m=$("spaddm");
+    for(const f of e.target.files){
+      m.textContent="Reading "+f.name+"…";
+      const ex=await extractText(f),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      await packPut({id,course:x.course,name:f.name,type:f.type||"application/octet-stream",blob:f,size:f.size,text:ex.text,note:ex.note||"",t:Date.now()});
+      k.f.push(id);
+    }
+    spSave(q);m.textContent="";e.target.value="";await spDrawOpts(sid);
+    const dd=$("spdd");if(dd)dd.open=true;
+  };
+  if($("spquiz"))$("spquiz").onclick=()=>spStartQuiz(sid);
+  $("spgem").onclick=()=>spSendAI("gem",sid);
+  $("spgpt").onclick=()=>spSendAI("gpt",sid);
+  spDrawOpts(sid);
+  if(spChat[sid])spPaintChat(sid);
+}
+async function spPicked(sid){
+  const p=spLoad(),x=p.sessions.find(s=>s.id===sid),pk=spPicks(p,sid);
+  const mats=(await spMatItems(x.course)).filter(m=>pk.m.includes(m.id));
+  const files=(await packList(x.course).catch(()=>[])).filter(f=>pk.f.includes(f.id));
+  return {x,pk,mats,files};
+}
+function spLine(x,mats,files,pk){
+  const parts=[...mats.map(m=>m.title||"Untitled"),...files.map(f=>f.name)];
+  return "I just finished a study session on "+x.course+(spCname(x.course)?" ("+spCname(x.course)+")":"")+(parts.length?" using: "+parts.join("; "):"")+"."+(pk.n?" Topics I covered: "+pk.n+".":"");
+}
+async function spSendAI(which,sid){
+  const m=$("spxm"),{x,pk,mats,files}=await spPicked(sid);
+  if(!mats.length&&!files.length&&!pk.n){m.textContent="Pick at least one material, or type what you covered, so the AI knows what to ask.";return}
+  let text="I am a 300-level Economics student at LASU Ojo. "+spLine(x,mats,files,pk)+"\n\nQuiz me on exactly this. Ask 5 questions, one at a time, and wait for my answer before the next. After each answer say whether it is right and why. At the end give my score out of 5 and the one topic I should revise first.";
+  const readable=files.filter(f=>f.text);
+  if(readable.length){text+="\n\nMY FILES:\n"+readable.map(f=>"--- "+f.name+" ---\n"+f.text).join("\n\n").slice(0,40000)}
+  const app=which==="gem"?"Gemini":"ChatGPT",url=which==="gem"?"https://gemini.google.com/app":GPT_URL;
+  const fb=()=>{
+    try{navigator.clipboard.writeText(text)}catch(e){}
+    m.textContent="Prompt copied. Paste it into the chat box"+(mats.length?" and attach the course files with the + button.":".");
+    if(which==="gem"||!IS_ANDROID)window.open(url,"_blank","noopener");else location.href=url;
+  };
+  if(CAN_SHARE){
+    navigator.share({text}).then(()=>{m.textContent="Pick "+app+" in the share menu. Your prompt will appear in the chat box."}).catch(e=>{if(e&&e.name==="AbortError")return;fb()});
+    return;
+  }
+  fb();
+}
+
+/* --- in-app quiz (the free AI tutor) --- */
+async function spStartQuiz(sid){
+  const {x,pk,mats,files}=await spPicked(sid),box=$("spchat");
+  const primary=mats.find(m=>m.tx);
+  if(!primary){box.innerHTML='<p class="sp-err" style="display:block">Pick at least one course material marked AI-ready to be quizzed here. Or use Gemini or ChatGPT below.</p>';return}
+  spChat[sid]={t:[],k:0,busy:false,done:false,course:x.course,mat:primary.id,ctx:spLine(x,mats,files,pk)+" Quiz me on exactly this."};
+  spTurn(sid,null);
+}
+async function spTurn(sid,answer){
+  const c=spChat[sid];if(!c||c.busy)return;
+  c.busy=true;c.err="";
+  if(answer!==null){c.t.push({r:"me",x:answer});c.k++}
+  spPaintChat(sid);
+  const hist=c.t.map(m=>(m.r==="ai"?"Tutor: ":"Student: ")+m.x.slice(0,700)).join("\n").slice(-2600),n=c.k;
+  const task=n===0?c.ctx+" Ask question 1 of 5 only. Do not give any answers."
+    :c.ctx+"\nCONVERSATION SO FAR:\n"+hist+"\nFirst say whether the student's last answer is right and why, in two sentences. "+(n<5?"Then ask question "+(n+1)+" of 5 only.":"Then give the final score out of 5 and the one topic to revise first. Ask no more questions.");
+  try{const r=await askTutorFree(c.course,c.mat,"quiz",task);c.t.push({r:"ai",x:r.text});if(n>=5)c.done=true}
+  catch(e){c.err=tutErr(e);if(answer!==null){c.t.pop();c.k--}}
+  c.busy=false;
+  if(spChat[sid]===c)spPaintChat(sid);
+}
+function spPaintChat(sid){
+  const c=spChat[sid],box=$("spchat");if(!c||!box)return;
+  const keep=$("spans")?$("spans").value:"";
+  const bub=c.t.map(m=>`<div class="sp-b ${m.r}">${m.r==="ai"?fmtTutor(m.x):esc(m.x)}</div>`).join("");
+  const last=c.t[c.t.length-1],ask=!c.busy&&!c.done&&last&&last.r==="ai";
+  box.innerHTML=bub+(c.busy?'<p class="sub" style="margin:10px 0 0">Thinking…</p>':"")+(c.err?`<p class="sp-err" style="display:block">${esc(c.err)}</p>`:"")+
+    (ask?`<textarea id="spans" rows="3" placeholder="Type your answer" style="margin-top:10px">${esc(keep)}</textarea><button class="btn" id="spsend" style="max-width:none;margin-top:4px">Send answer</button>`:"")+
+    (c.done?'<button class="btn s" id="spagain" style="max-width:none;margin-top:10px">Quiz me again</button>':"");
+  if($("spsend"))$("spsend").onclick=()=>{const v=$("spans").value.trim();if(!v){$("spans").focus();return}spTurn(sid,v)};
+  if($("spagain"))$("spagain").onclick=()=>{delete spChat[sid];spStartQuiz(sid)};
 }
 
 const WDN=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"],MONN=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
@@ -1947,7 +2373,6 @@ function xgDue(){
   try{if(/[?&]xmas=1(&|$)/.test(location.search))return "force"}catch(e){}
   const d=new Date();
   if(d.getMonth()!==11||d.getDate()!==25)return "";
-  try{if(localStorage.getItem("xg_"+d.getFullYear()))return ""}catch(e){}
   return "day";
 }
 function xgScene(){
@@ -2219,10 +2644,18 @@ function xgConfetti(ov,lite){
   };
   return{burst,stop:()=>{stopped=true;cancelAnimationFrame(raf)}};
 }
+function xgRelease(){
+  const h=document.documentElement;
+  if(!window.__xgPre&&!h.classList.contains("xgpre"))return;
+  window.__xgPre=false;h.classList.remove("xgpre");
+  const s=$("splash");
+  if(s){t00=Date.now();s.style.display="none";void s.offsetWidth;s.style.display=""}
+  if(window.__xgAfter){const f=window.__xgAfter;window.__xgAfter=null;f()}
+}
+window.__xgRelease=xgRelease;
 function xmasGreeting(){
   const due=xgDue();
   if(!due||$("xg"))return false;
-  if(due==="day"){try{localStorage.setItem("xg_"+new Date().getFullYear(),"1")}catch(e){}}
   window.__xg=1;
   const root=document.documentElement,lite=root.classList.contains("lite");
   const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2267,7 +2700,7 @@ function xmasGreeting(){
       if(wn)timers.push(setTimeout(()=>wn.play(D2),T2));
     }
     const close=fast=>{
-      if(done)return;done=true;timers.forEach(clearTimeout);
+      if(done)return;done=true;xgRelease();timers.forEach(clearTimeout);
       if(cf)cf.stop();if(wx)wx.cancel();if(wn)wn.cancel();
       ov.classList.remove("on");ov.style.transitionDuration=fast?".45s":"1s";ov.classList.add("bye");
       setTimeout(()=>{ov.remove();window.__xg=0},fast?520:1100);
@@ -2278,7 +2711,7 @@ function xmasGreeting(){
       timers.push(setTimeout(()=>cf.burst(lite?6:12),hs*1000+1000));
     }
     timers.push(setTimeout(()=>close(false),calm?4500:(hs+3.1)*1000));
-  });
+  }).catch(e=>{window.__xg=0;xgRelease()});
   return true;
 }
 
@@ -2900,7 +3333,7 @@ function renderPoster(){
     return;
   }
   const pend=roster.filter(r=>r.status==="pending");
-  const KEEP=["pc","pk","pd","pn","pb","psth","pstm","psta","penh","penm","pena","sc","mc","mk","mti","mle","mli","dlc","dlk","dlti","dlde","dlth","dltm","dlta","dlno","dltx","dllk","sr","sv"],saved={};
+  const KEEP=["pc","pk","pd","pn","pb","psth","pstm","psta","penh","penm","pena","sc","mc","mk","mti","mle","mli","dlc","dlk","dlti","dlde","dlth","dltm","dlta","dlno","dltx","dllk","sloc","sv"],saved={};
   KEEP.forEach(id=>{const x=$(id);if(x)saved[id]=x.value});
   const td0=ymd(new Date()),KL={h:"Holding",c:"Cancelled",m:"Moved"};
   const posted=Object.entries(board).filter(([k])=>{const dd=k.split("_")[1];return dd&&dd>=td0}).sort((a,b)=>a[0].split("_")[1].localeCompare(b[0].split("_")[1])||a[0].localeCompare(b[0]));
@@ -2937,7 +3370,7 @@ ${postedCard}
 <button class="btn" id="dlad">Save</button><div class="msg" id="dlmsg"></div></div>
 <div class="card"><b>Open attendance</b>
 <select id="sc">${opts}</select>
-<select id="sr"><option value="0">Location check: off</option><option value="100">Location check: 100 m</option><option value="150" selected>Location check: 150 m</option><option value="250">Location check: 250 m</option><option value="500">Location check: 500 m</option></select>
+<select id="sloc"><option value="0">Location check: off</option><option value="100">Location check: 100 m</option><option value="150" selected>Location check: 150 m</option><option value="250">Location check: 250 m</option><option value="500">Location check: 500 m</option></select>
 <input id="sv" placeholder="Venue name (e.g. Eco Hall)">
 <input id="sl" placeholder="Lecturer name (optional)">
 <small>Start the session while you are standing in the venue. Your location becomes the centre of the allowed area.</small>
@@ -3009,7 +3442,7 @@ ${newCode?`<p class="sub" style="text-align:center">Show this code in class</p><
     $("pn").value="";renderPoster();$("pm1").textContent="Posted. Tap Share to WhatsApp to tell the class group.";
   };
   $("so").onclick=async()=>{
-    const m=$("pm2"),r=+$("sr").value,venue=$("sv").value.trim();
+    const m=$("pm2"),r=+$("sloc").value,venue=$("sv").value.trim();
     const t=Date.now(),code=String(Math.floor(1000+Math.random()*9000)),sess={course:$("sc").value,code,exp:t+180000,t,lec:$("sl").value.trim()};if($("sv").value.trim())sess.venue=$("sv").value.trim();
     if(r){
       m.textContent="Getting the venue location…";
