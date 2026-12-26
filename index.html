@@ -2,6 +2,7 @@
 <!-- © 2026 MIRAI Industries (David Favour Miracle). All rights reserved. Copying, reusing or redistributing this code without written permission is not allowed. -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html{background:#000}</style>
 <title>300L Economics Class Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Playfair+Display:ital,wght@1,600&family=Orbitron:wght@700;900&family=Great+Vibes&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
 <script>try{var n=navigator,L=localStorage.getItem("lite");if(L==="1"||(L===null&&((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))))document.documentElement.classList.add("lite")}catch(e){}try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -575,6 +576,13 @@ html.xmas #xholly,html.xmas #xholly2{display:block}
 html.xgpre,html.xgpre body{background:#7a0f12!important}
 html.xgpre body::before{opacity:0!important}
 html.xgpre body>*:not(#xg){visibility:hidden!important}
+/* opening screen: always black, no white flash */
+#splash,.lite #splash{background:#000!important}
+#splash h2{color:#fff}
+#splash p{color:rgba(255,255,255,.7)}
+#splash img{filter:drop-shadow(0 10px 24px rgba(0,0,0,.55))}
+#splash .bar{background:rgba(255,255,255,.16)}
+#splash .bar i{background:#4cc489}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script></head><body>
 
 
@@ -606,7 +614,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 24 · Study planner</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 25 · Study planner</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
