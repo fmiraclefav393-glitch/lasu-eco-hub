@@ -5,10 +5,11 @@
 <title>300L Economics Class Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Playfair+Display:ital,wght@1,600&family=Orbitron:wght@700;900&family=Great+Vibes&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
 <script>try{var n=navigator,L=localStorage.getItem("lite");if(L==="1"||(L===null&&((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))))document.documentElement.classList.add("lite")}catch(e){}try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<script>try{var _d=new Date();if((_d.getMonth()===11&&_d.getDate()===25)||/[?&]xmas=1(&|$)/.test(location.search)){document.documentElement.classList.add("xgpre");window.__xgPre=true;setTimeout(function(){if(!window.__xg){if(window.__xgRelease)window.__xgRelease();else document.documentElement.classList.remove("xgpre")}},6000)}}catch(e){}</script>
+<script>try{var _d=new Date();if((_d.getMonth()===11&&_d.getDate()>=25)||/[?&]xmas=1(&|$)/.test(location.search)){document.documentElement.classList.add("xgpre");window.__xgPre=true;setTimeout(function(){if(!window.__xg){if(window.__xgRelease)window.__xgRelease();else document.documentElement.classList.remove("xgpre")}},6000)}}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f6b3f">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script>try{var _x=new Date();if(_x.getFullYear()===2026&&_x.getMonth()===11)document.querySelector('link[rel="apple-touch-icon"]').href="icon-192-xmas.png"}catch(e){}</script>
 <style>
 :root{--acrgb:15,107,63;--bg:#eef3ef;--card:#fff;--tx:#14201a;--mu:#5d6d63;--ac:#0f6b3f;--bd:#dde3dd;--ok:#0f6b3f;--no:#b3261e;--mv:#9a6700;--gbg:linear-gradient(135deg,rgba(255,255,255,.88),rgba(255,255,255,.55));--gbrd:rgba(255,255,255,.95);--ghi:rgba(255,255,255,1);--glo:rgba(20,60,40,.06);--gsh:0 10px 26px rgba(25,70,50,.14);--ibg:rgba(255,255,255,.78);--shine:rgba(255,255,255,.55);--dec:.4;--bgimg:radial-gradient(60% 38% at 88% 6%,rgba(var(--acrgb),.22),transparent 72%),radial-gradient(48% 32% at 6% 34%,rgba(223,182,84,.25),transparent 72%),radial-gradient(62% 42% at 82% 92%,rgba(60,170,120,.2),transparent 72%),linear-gradient(180deg,#f3f7f4,#e6eee9);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#090e0b;--card:#141c17;--tx:#eef3ef;--mu:#9fb0a5;--ac:#4cc489;--bd:#2c382f;--ok:#4cc489;--no:#ff8a80;--mv:#e0b34a;--gbg:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.035));--gbrd:rgba(255,255,255,.2);--ghi:rgba(255,255,255,.38);--glo:rgba(255,255,255,.06);--gsh:0 10px 30px rgba(0,0,0,.45);--ibg:rgba(0,0,0,.32);--shine:rgba(255,255,255,.14);--dec:.6;--bgimg:radial-gradient(60% 38% at 88% 6%,rgba(76,196,137,.26),transparent 72%),radial-gradient(48% 32% at 6% 34%,rgba(223,182,84,.13),transparent 72%),radial-gradient(62% 42% at 82% 92%,rgba(76,196,137,.16),transparent 72%),linear-gradient(180deg,#080c09,#0d1511);color-scheme:dark}}
@@ -605,7 +606,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 23 · Study planner</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 24 · Study planner</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -2376,7 +2377,7 @@ function xgName(){
 function xgDue(){
   try{if(/[?&]xmas=1(&|$)/.test(location.search))return "force"}catch(e){}
   const d=new Date();
-  if(d.getMonth()!==11||d.getDate()!==25)return "";
+  if(d.getMonth()!==11||d.getDate()<25)return "";
   return "day";
 }
 function xgScene(){
