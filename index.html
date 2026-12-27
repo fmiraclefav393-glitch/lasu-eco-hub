@@ -614,7 +614,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 25 · Study planner</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 26 · Study planner</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -711,7 +711,7 @@ $("ac").innerHTML=opts;
     cur=v;
     try{v==="auto"?localStorage.removeItem("theme"):localStorage.setItem("theme",v)}catch(x){}
     const r=document.documentElement;v==="auto"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",v);
-    paint();
+    paint();if(xmasChoice()==="auto")setXmas("auto");
     const svg=b.querySelector("svg");svg.classList.remove("play");void svg.getBoundingClientRect();svg.classList.add("play");
     setTimeout(closePop,850);
   });
@@ -2772,7 +2772,8 @@ function xmasChoice(){
 }
 function setXmas(v){
   try{if(v==="off")localStorage.setItem("xmas_on","0");else{localStorage.setItem("xmas_on","1");localStorage.setItem("xmas_theme",v)}}catch(e){}
-  const eff=v==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):v;
+  let _sv=null;try{_sv=localStorage.getItem("theme")}catch(e){}
+  const eff=v==="auto"?((_sv==="dark"||(_sv!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light"):v;
   const h=document.documentElement;
   h.classList.toggle("xmas",v!=="off");
   h.classList.toggle("xmas-light",v!=="off"&&eff==="light");
