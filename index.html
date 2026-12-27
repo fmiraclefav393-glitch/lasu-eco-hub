@@ -614,7 +614,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 26 · Study planner</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 27 · Study planner</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -917,7 +917,7 @@ function spBindForm(w){
     if(!rows.length)return err("Choose at least one course and its study time.");
     for(const r of rows){
       if(!r.course||!r.s||!r.e)return err("Row "+r.n+": choose the course and both times.");
-      if(spMs(r.e)<=spMs(r.s))return err("Row "+r.n+": the end time must be after the start time.");
+      if(spMs(r.e)<=spMs(r.s))return err("Row "+r.n+": you picked "+r.s+" to "+r.e+". The end must be later than the start, using 24-hour time (1 PM is 13:00, 12 midnight is 00:00).");
       if(spMs(r.e)<=Date.now())return err("Row "+r.n+" has already ended. Pick a time later today.");
     }
     if(new Set(rows.map(r=>r.course)).size!==rows.length)return err("Pick a different course for each row.");
