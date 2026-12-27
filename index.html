@@ -614,7 +614,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 27 · Study planner</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 28 · Study planner</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -711,7 +711,7 @@ $("ac").innerHTML=opts;
     cur=v;
     try{v==="auto"?localStorage.removeItem("theme"):localStorage.setItem("theme",v)}catch(x){}
     const r=document.documentElement;v==="auto"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",v);
-    paint();if(xmasChoice()==="auto")setXmas("auto");
+    paint();if(xmasChoice()!=="off")setXmas(xmasChoice());
     const svg=b.querySelector("svg");svg.classList.remove("play");void svg.getBoundingClientRect();svg.classList.add("play");
     setTimeout(closePop,850);
   });
@@ -2773,7 +2773,7 @@ function xmasChoice(){
 function setXmas(v){
   try{if(v==="off")localStorage.setItem("xmas_on","0");else{localStorage.setItem("xmas_on","1");localStorage.setItem("xmas_theme",v)}}catch(e){}
   let _sv=null;try{_sv=localStorage.getItem("theme")}catch(e){}
-  const eff=v==="auto"?((_sv==="dark"||(_sv!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light"):v;
+  const eff=(_sv==="dark"||(_sv!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light";
   const h=document.documentElement;
   h.classList.toggle("xmas",v!=="off");
   h.classList.toggle("xmas-light",v!=="off"&&eff==="light");
@@ -2850,7 +2850,7 @@ function setupXmas(){
     setTimeout(()=>{setCompact(true,true);setXmas("light")},420);
   };
   $("xback").onclick=e=>{e.stopPropagation();showXmenu(false)};
-  menu.querySelectorAll("[data-xm]").forEach(b=>b.onclick=e=>{e.stopPropagation();setXmas(b.dataset.xm)});
+  menu.querySelectorAll("[data-xm]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=document.querySelector("#thp .opt[data-v=\""+b.dataset.xm+"\"]");if(t)t.click();setXmas(b.dataset.xm)});
 
   // choosing a normal option turns Christmas off
   document.addEventListener("click",e=>{
