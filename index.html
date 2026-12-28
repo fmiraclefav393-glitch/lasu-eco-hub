@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>html{background:#000}</style>
 <title>300L Economics Class Hub</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Playfair+Display:ital,wght@1,600&family=Orbitron:wght@700;900&family=Great+Vibes&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Playfair+Display:ital,wght@1,600&family=Orbitron:wght@700;900&family=Great+Vibes&family=Montserrat:wght@500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <script>try{var n=navigator,L=localStorage.getItem("lite");if(L==="1"||(L===null&&((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))))document.documentElement.classList.add("lite")}catch(e){}try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <script>try{var _d=new Date();if((_d.getMonth()===11&&_d.getDate()>=25)||/[?&]xmas=1(&|$)/.test(location.search)){document.documentElement.classList.add("xgpre");window.__xgPre=true;setTimeout(function(){if(!window.__xg){if(window.__xgRelease)window.__xgRelease();else document.documentElement.classList.remove("xgpre")}},6000)}}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
@@ -334,6 +334,13 @@ details.lg[open]>summary .lg-ch{transform:rotate(180deg)}
 #instBtn{padding:9px 16px;border-radius:999px;border:0;background:var(--ac);color:var(--card);font-weight:700;cursor:pointer;white-space:nowrap}
 #instX{background:none;border:0;color:var(--mu);font-size:16px;cursor:pointer;padding:4px}
 
+/* Scripture setting + Quran verse */
+.qcredit{margin-top:8px;font-size:11px;line-height:1.5;color:var(--mu)}
+.qcredit a{color:var(--ac)}
+.sc-row{display:flex;gap:8px;margin-top:10px}
+.sc-opt{flex:1;padding:10px;border-radius:999px;border:1px solid var(--bd);background:transparent;color:var(--tx);font:inherit;font-weight:700;cursor:pointer}
+.sc-opt.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.qtr-btn{margin-top:10px;background:none;border:0;color:var(--ac);font:inherit;font-weight:700;cursor:pointer;padding:4px 0}
 /* ===== Verse of the day and memorising ===== */
 .mhide{display:inline-block;min-width:2.5em;text-align:center;background:rgba(var(--acrgb),.22);border-radius:6px;color:transparent;user-select:none}
 .mlevels{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
@@ -626,7 +633,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 29 · Study planner</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 31 · Study planner</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -1782,10 +1789,10 @@ function renderMe(){
   $("me").innerHTML=idCardHTML()+
     '<div id="attbox" style="margin-top:14px"><div class="card"><p class="sub">Loading your attendance…</p></div></div>'+
     '<div class="me-grid">'+items.map(([k,t,ic])=>`<button class="card me-tile" data-mt="${k}"><span class="me-ic">${ic}</span><b>${t}</b></button>`).join("")+'</div>'+
-    shareCardHTML();
+    shareCardHTML()+scriptureCardHTML();
   $("me").querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>goTab(b.dataset.mt));
   $("me").querySelectorAll('[data-mt="po"]').forEach(b=>b.hidden=!isStaffPhone());
-  bindShare();
+  bindShare();bindScripture();
   drawQR();
   refreshOwnStatus();
   loadAttendance();
@@ -2054,9 +2061,44 @@ async function getVerse(ref){
   return v;
 }
 function memDays(){try{return JSON.parse(localStorage.getItem("mem_days")||"[]")}catch(e){return []}}
+/* ===== Quran verse of the day (Arabic + English, from alquran.cloud) ===== */
+const QURAN_TOTAL=6236;
+function scripture(){try{return localStorage.getItem("scripture")==="quran"?"quran":"bible"}catch(e){return "bible"}}
+function quranRef(){const d=new Date(),start=new Date(d.getFullYear(),0,0);const doy=Math.floor((d-start)/86400000);return (doy*37)%QURAN_TOTAL+1}
+async function getQuranVerse(n){
+  const key="qverse_"+n;
+  try{const c=JSON.parse(localStorage.getItem(key)||"null");if(c&&c.ar&&c.en)return c}catch(e){}
+  const get=ed=>fetch("https://api.alquran.cloud/v1/ayah/"+n+"/"+ed).then(r=>{if(!r.ok)throw new Error("quran");return r.json()}).then(j=>{if(j.code!==200||!j.data)throw new Error("quran");return j.data});
+  const [a,e]=await Promise.all([get("quran-uthmani"),get("en.sahih")]);
+  const v={ref:e.surah.englishName+" "+e.surah.number+":"+e.numberInSurah,ar:String(a.text||"").trim(),en:String(e.text||"").trim()};
+  if(!v.ar||!v.en)throw new Error("quran");
+  try{localStorage.setItem(key,JSON.stringify(v))}catch(err){}
+  return v;
+}
+async function renderQuranCard(el){
+  el.className="card";el.style.marginBottom="14px";el.style.cursor="default";el.onclick=null;
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="sub">Verse of the day</div>${streakBadge()}</div><div id="vtext" class="sub" style="margin-top:6px">Loading…</div>`;
+  try{
+    const v=await getQuranVerse(quranRef());
+    const t=$("vtext");if(!t)return;
+    const on=localStorage.getItem("qtr")==="1";
+    t.innerHTML=`<b>${esc(v.ref)}</b><div dir="rtl" lang="ar" style="font-family:Amiri,'Traditional Arabic',serif;font-size:25px;line-height:2.1;color:var(--tx);text-align:right;margin-top:6px">${esc(v.ar)}</div><div id="qen" style="display:${on?"block":"none"};font-family:Georgia,serif;font-size:16px;line-height:1.5;color:var(--tx);margin-top:6px">“${esc(v.en)}”</div><button type="button" id="qtrb" class="qtr-btn">${on?"Hide English":"Show English translation"}</button><div class="qcredit">${QURAN_CREDIT}</div>`;
+    const btn=$("qtrb");
+    if(btn)btn.onclick=e=>{e.stopPropagation();const now=localStorage.getItem("qtr")==="1";try{localStorage.setItem("qtr",now?"0":"1")}catch(err){}renderQuranCard(el)};
+  }catch(e){const t=$("vtext");if(t)t.textContent="Verse unavailable. Check your connection and reopen the Updates tab."}
+}
+const QURAN_CREDIT='Qur’an text from <a href="https://alquran.cloud/credits" target="_blank" rel="noopener">Al Quran Cloud</a> (sources include <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a>). English translation: Saheeh International.';
+function scriptureCardHTML(){
+  const q=scripture()==="quran";
+  return `<div class="card" style="margin-top:14px"><b style="font-size:16px">Scripture</b><p class="sub" style="margin:4px 0 0">Choose the verse of the day and the text you memorise.</p><div class="sc-row"><button type="button" class="sc-opt${q?"":" on"}" data-sc="bible">Bible</button><button type="button" class="sc-opt${q?" on":""}" data-sc="quran">Quran</button></div>${q?`<div class="qcredit">${QURAN_CREDIT}</div>`:""}</div>`;
+}
+function bindScripture(){
+  document.querySelectorAll("#me [data-sc]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("scripture",b.dataset.sc)}catch(e){}fillMe();if($("vcard"))renderVerseCard()});
+}
 async function renderVerseCard(){
   let el=$("vcard");
   if(!el){el=document.createElement("div");el.id="vcard";$("st").parentNode.insertBefore(el,$("st"))}
+  if(scripture()==="quran"){return renderQuranCard(el)}
   const ref=verseRef();
   el.className="card";el.style.marginBottom="14px";
   el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="sub">Verse of the day</div>${streakBadge()}</div><div id="vtext" class="sub" style="margin-top:6px">Loading…</div>
