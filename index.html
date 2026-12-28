@@ -314,6 +314,8 @@ details.lg[open]>summary .lg-ch{transform:rotate(180deg)}
 .me-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(var(--acrgb),.14);color:var(--ac)}
 .me-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* Me tab redesign + Scripture page */
+/* no backdrop blur on the tall share card: it drew a hard-edged block on some Android phones */
+#me .card.shr,html.xmas-dark #me .card.shr,html.xmas-light #me .card.shr{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .me-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 #me .me-tile{align-items:center;justify-content:center;text-align:center;gap:8px;padding:14px 6px;min-height:92px}
 #me .me-tile .me-ic{width:34px;height:34px;background:transparent}
@@ -651,7 +653,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="scrip" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 33 · Study planner</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 34 · Study planner</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
