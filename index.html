@@ -529,6 +529,20 @@ html.xmas #xholly,html.xmas #xholly2{display:block}
 .pl-msg{font-size:13px;color:#b8862b;line-height:1.4}
 .pl-msg:empty{display:none}
 
+/* ===== Tap-to-open cards + hourglass ===== */
+.fold-h{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:none;border:0;padding:0;margin:0 0 6px;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fold-h .fl{display:flex;align-items:center;gap:10px;min-width:0}
+.fold-h .fl b{font-size:16px}
+.fold-h .fr{display:flex;align-items:center;gap:8px;flex:none}
+.fold-chev{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s ease;opacity:.75}
+.fold.open .fold-chev,.fold-h[aria-expanded="true"] .fold-chev{transform:rotate(180deg)}
+.fold-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.fold.open .fold-body{grid-template-rows:1fr}
+.fold-body>div{overflow:hidden;min-height:0}
+.hg-slot{display:inline-flex}
+.hg-wrap{width:34px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(var(--acrgb),.12);border:1px solid var(--bd)}
+.hg-wrap canvas{width:22px;height:auto;display:block;transition:transform .6s cubic-bezier(.34,1.4,.64,1);transform-origin:center}
+.hg-wrap canvas.flipped{transform:rotate(180deg)}
 /* ===== Study planner ===== */
 #spw{margin-bottom:12px}
 #spw .sp-card{padding:16px;border-radius:22px}
@@ -653,7 +667,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="scrip" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 34 · Study planner</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 35 · Study planner</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -798,6 +812,84 @@ setTimeout(()=>{staffFlag();loadAuth().catch(()=>{});buildBottomBar();plSchedule
 let srDoc=null,srUnsub=null,srDay="",srMsg="";
 function srOpenNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=510&&m<600}
 const srText=s=>/^https:\/\//i.test(s)?`<a href="${esc(s)}" target="_blank" rel="noopener" style="color:var(--ac);word-break:break-all">${esc(s)}</a>`:esc(s);
+/* ===== Tap-to-open cards and the sand hourglass ===== */
+const FOLD_KEY="fold_";
+function foldOpen(id,def){try{const v=localStorage.getItem(FOLD_KEY+id);return v===null?def:v==="1"}catch(e){return def}}
+function foldHead(id,title,chip,def,hg){
+  const open=foldOpen(id,def);
+  return `<button type="button" class="fold-h" data-fold="${id}" aria-expanded="${open}"><span class="fl">${hg?'<span class="hg-slot"></span>':""}<b>${title}</b></span><span class="fr">${chip||""}<svg class="fold-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>`;
+}
+const HG={W:60,H:70,S:2,cx:30,topY:7,botY:63,midY:35,grid:null,dir:1,flipping:false,canvas:null,ctx:null,wrap:null,tick:0,running:false};
+const HG_SAND=["#d4a93c","#c9a44c","#e9c35a","#b8862b"],HG_GLASS="#c9a44c";
+function hgHalf(y){const t=Math.min(1,Math.abs(y-HG.midY)/((HG.botY-HG.topY)/2));return 1.6+17.5*Math.pow(Math.sin(t*Math.PI*0.72),1.15)}
+function hgInit(){
+  const {W,H,topY,botY,midY,cx}=HG;HG.grid=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(y<=topY||y>=botY){HG.grid[y*W+x]=1;continue}
+    if(Math.abs(x-cx+0.5)>=hgHalf(y))HG.grid[y*W+x]=1;
+  }
+  for(let y=topY+6;y<midY-1;y++)for(let x=0;x<W;x++){if(HG.grid[y*W+x]===0&&Math.random()>0.06)HG.grid[y*W+x]=2}
+}
+function hgStep(){
+  const {W,H}=HG,g=HG.grid,next=new Uint8Array(g),moved=new Uint8Array(W*H);
+  const dir=HG.dir,startY=dir===1?H-2:1,endY=dir===1?0:H-1,stepY=dir===1?-1:1;
+  HG.tick++;
+  for(let y=startY;y!==endY;y+=stepY){
+    const lr=(y+HG.tick)%2===0,sx=lr?1:W-2,ex=lr?W-1:0,stx=lr?1:-1;
+    for(let x=sx;x!==ex;x+=stx){
+      const i=y*W+x;if(g[i]!==2||moved[i])continue;
+      const ny=y+dir;if(ny<0||ny>=H)continue;
+      const below=ny*W+x,dd=Math.random()<0.5?-1:1,d1=ny*W+(x+dd),d2=ny*W+(x-dd);
+      if(next[below]===0){next[below]=2;next[i]=0;moved[below]=1}
+      else if(x+dd>=0&&x+dd<W&&next[d1]===0){next[d1]=2;next[i]=0;moved[d1]=1}
+      else if(x-dd>=0&&x-dd<W&&next[d2]===0){next[d2]=2;next[i]=0;moved[d2]=1}
+    }
+  }
+  HG.grid=next;
+}
+function hgPath(c){
+  const {S,cx,topY,botY}=HG;c.beginPath();
+  for(let y=topY;y<=botY;y+=0.5){const hw=hgHalf(y)*S;if(y===topY)c.moveTo(cx*S,y*S);c.lineTo(cx*S+hw,y*S)}
+  c.lineTo(cx*S,botY*S);
+  for(let y=botY;y>=topY;y-=0.5){c.lineTo(cx*S-hgHalf(y)*S,y*S)}
+  c.closePath();
+}
+function hgDraw(){
+  const c=HG.ctx,{W,H,S}=HG;c.clearRect(0,0,HG.canvas.width,HG.canvas.height);
+  c.save();hgPath(c);c.fillStyle="rgba(201,164,76,0.12)";c.fill();c.clip();
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(HG.grid[y*W+x]===2){c.fillStyle=HG_SAND[(x*13+y*7)%HG_SAND.length];c.fillRect(x*S,y*S,S,S)}
+  }
+  c.strokeStyle="rgba(255,255,255,0.6)";c.lineWidth=3;c.lineCap="round";
+  c.beginPath();c.moveTo((HG.cx-10)*S,(HG.topY+6)*S);c.quadraticCurveTo((HG.cx-15)*S,(HG.topY+14)*S,(HG.cx-10)*S,(HG.midY-8)*S);c.stroke();
+  c.restore();
+  hgPath(c);c.strokeStyle=HG_GLASS;c.lineWidth=3.5;c.lineJoin="round";c.stroke();
+}
+function hgLoop(){if(!HG.flipping)hgStep();hgDraw();requestAnimationFrame(hgLoop)}
+function hgFlip(){
+  if(!HG.canvas||HG.flipping)return;
+  HG.flipping=true;HG.canvas.classList.toggle("flipped");
+  setTimeout(()=>{HG.dir*=-1;HG.flipping=false},550);
+}
+function hgMount(){
+  const slot=document.querySelector(".hg-slot");if(!slot)return;
+  if(!HG.wrap){
+    HG.canvas=document.createElement("canvas");HG.canvas.width=120;HG.canvas.height=140;HG.ctx=HG.canvas.getContext("2d");
+    HG.wrap=document.createElement("div");HG.wrap.className="hg-wrap";HG.wrap.setAttribute("aria-hidden","true");HG.wrap.appendChild(HG.canvas);
+    hgInit();hgDraw();
+    if(!HG.running){HG.running=true;requestAnimationFrame(hgLoop)}
+  }
+  if(HG.wrap.parentNode!==slot)slot.appendChild(HG.wrap);
+}
+new MutationObserver(hgMount).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener("click",e=>{
+  const h=e.target.closest&&e.target.closest("[data-fold]");if(!h)return;
+  const id=h.dataset.fold,w=document.querySelector('[data-foldwrap="'+id+'"]');if(!w)return;
+  const o=!w.classList.contains("open");
+  w.classList.toggle("open",o);h.setAttribute("aria-expanded",String(o));
+  try{localStorage.setItem(FOLD_KEY+id,o?"1":"0")}catch(err){}
+  if(id==="planner")hgFlip();
+});
 function renderStudy(){
   spEnsure();drawPlanner();
   const day=ymd(new Date());
@@ -809,14 +901,14 @@ function drawStudy(){
   spEnsure();const el=$("srRoom");if(!el||$("sr").hidden)return;
   const r=srDoc||{},items=(r.items||[]).slice().sort((a,b)=>b.t-a.t),keep=$("srX")?$("srX").value:"";
   const KL={q:"Question",l:"Link",n:"Note"};
-  el.innerHTML=`<div class="card">
-    <b>Study room · tonight</b>
+  el.innerHTML=`<div class="card sp-card">${foldHead("room","Study room · tonight","",false,false)}<div class="fold${foldOpen("room",false)?" open":""}" data-foldwrap="room"><div class="fold-body"><div>
+    
     <p class="sub" style="margin:4px 0 8px">Sessions run 8:30 PM to 10:00 PM, with a 9:00 PM cutoff. ${srOpenNow()?'<span style="color:var(--ok)">● Open now</span>':"Opens at 8:30 PM"}</p>
     <select id="srC"><option value="">Choose the course…</option>${COURSES.map(c=>`<option value="${c[0]}"${c[0]===r.course?" selected":""}>${c[0]} · ${esc(c[1])}</option>`).join("")}</select>
     <input id="srT" placeholder="Topic, e.g. Integration by parts" value="${esc(r.topic||"")}">
     <button class="btn" id="srS" style="margin:0;max-width:none">Set room</button>
     <p class="sub" id="srM">${esc(srMsg)}</p>
-  </div>
+  </div></div></div></div>
   <div class="card">
     <b>Drop a question, link or note</b>
     <select id="srK"><option value="q">Question</option><option value="l">Link or reference</option><option value="n">Note</option></select>
@@ -935,13 +1027,13 @@ function spFormHTML(p){
     <select class="sp-c" aria-label="Course ${i+1}"><option value="">${i?"Add a course (optional)":"Choose a course…"}</option>${COURSES.map(c=>`<option value="${c[0]}"${c[0]===v.course?" selected":""}>${c[0]} · ${esc(c[1])}</option>`).join("")}</select>
     <div class="sp-t"><label>From<input type="time" class="sp-s" value="${v.s||""}"></label><label>To<input type="time" class="sp-e" value="${v.e||""}"></label></div></div></div>`}).join("");
   return `<div class="card sp-card">
-    <div class="sp-h"><b>Study planner</b><span class="sp-chip">${esc(d)}</span></div>
+    ${foldHead("planner","Study planner",`<span class="sp-chip">${esc(d)}</span>`,true,true)}<div class="fold${foldOpen("planner",true)?" open":""}" data-foldwrap="planner"><div class="fold-body"><div>
     <p class="sub" style="margin:4px 0 0">Pick up to 3 courses and a study time for each. When one ends, you get a ${SP_REV}-minute review before the next, where the AI quizzes you on what you studied.</p>
     ${rows}
     <p class="sp-err" id="sperr" role="alert"></p>
     <button class="btn" id="spgo" style="max-width:none;margin-top:12px">${p?"Save changes":"Start my plan"}</button>
     ${p?'<button class="btn n" id="spcancel" style="max-width:none;margin-top:6px">Cancel</button>':(last.length?'<button class="btn n" id="spprev" style="max-width:none;margin-top:6px">Use my last plan’s courses and times</button>':"")}
-  </div>`;
+  </div></div></div></div>`;
 }
 function spBindForm(w){
   const slots=[...w.querySelectorAll(".sp-slot")];
@@ -993,7 +1085,7 @@ function drawPlanner(){
     return `<div class="sp-it ${live?"live":done?"done":""}"><span class="sp-dot"></span><div class="sp-nm"><b>${esc(t.course)}</b><small>${tm(t.st)} – ${tm(t.en)} · ${tag}</small></div>${now>=t.st?`<button class="b n" data-rv="${esc(t.id)}" style="cursor:pointer">Review</button>`:""}</div>`;
   }).join("");
   w.innerHTML=`<div class="card sp-card">
-    <div class="sp-h"><b>Study planner</b><span class="sp-chip">Today</span></div>
+    ${foldHead("planner","Study planner",'<span class="sp-chip">Today</span>',true,true)}<div class="fold${foldOpen("planner",true)?" open":""}" data-foldwrap="planner"><div class="fold-body"><div>
     <div class="sp-now">
       <div class="sp-ring">${ring?`<svg viewBox="0 0 120 120"><defs><linearGradient id="spG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ef0d0"/><stop offset=".55" stop-color="#22cbe3"/><stop offset="1" stop-color="#1ca4e8"/></linearGradient><filter id="spGl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle class="gl" cx="60" cy="60" r="46"/>${spTicks()}<circle class="tr" cx="60" cy="60" r="50"/><circle id="sppg" class="pg" cx="60" cy="60" r="50" transform="rotate(-90 60 60)"/><circle id="sptip" cx="60" cy="10" r="3.8" fill="#d9ffff" filter="url(#spGl)"/></svg><div class="sp-clk" id="spclk"></div>`:`<div class="sp-clk">${SP_CHECK}</div>`}</div>
       <div class="sp-nt"><small>${lab}</small><div class="t">${esc(ttl)}</div><div class="s">${sub}</div></div>
@@ -1005,7 +1097,7 @@ function drawPlanner(){
     </div>
     <div class="sp-links">${alerts?"":'<button id="spedit">Edit plan</button>'}<button id="spclear" class="warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>Clear plan</button></div>
     <p class="sub" id="spmsg" style="margin:8px 0 0">Alerts appear while the app is open or in the background. To be reminded even when the app is closed, tap Add to calendar.</p>
-  </div>${spRevSid&&tl.some(t=>t.id===spRevSid)?spReviewHTML(p,tl,spRevSid):""}`;
+  </div></div></div></div>${spRevSid&&tl.some(t=>t.id===spRevSid)?spReviewHTML(p,tl,spRevSid):""}`;
   spBindMain(w,p,tl);
   if(ring)spUpdateClock(tl,st,now);
   if(spRevSid&&tl.some(t=>t.id===spRevSid))spBindReview(spRevSid);
