@@ -633,7 +633,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 31 · Study planner</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 32 · Study planner</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -2093,7 +2093,15 @@ function scriptureCardHTML(){
   return `<div class="card" style="margin-top:14px"><b style="font-size:16px">Scripture</b><p class="sub" style="margin:4px 0 0">Choose the verse of the day and the text you memorise.</p><div class="sc-row"><button type="button" class="sc-opt${q?"":" on"}" data-sc="bible">Bible</button><button type="button" class="sc-opt${q?" on":""}" data-sc="quran">Quran</button></div>${q?`<div class="qcredit">${QURAN_CREDIT}</div>`:""}</div>`;
 }
 function bindScripture(){
-  document.querySelectorAll("#me [data-sc]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("scripture",b.dataset.sc)}catch(e){}fillMe();if($("vcard"))renderVerseCard()});
+  document.querySelectorAll("#me [data-sc]").forEach(b=>b.onclick=()=>{
+    try{localStorage.setItem("scripture",b.dataset.sc)}catch(e){}
+    const card=b.closest(".card"),q=b.dataset.sc==="quran";
+    card.querySelectorAll("[data-sc]").forEach(x=>x.classList.toggle("on",x===b));
+    let c=card.querySelector(".qcredit");
+    if(q&&!c){c=document.createElement("div");c.className="qcredit";c.innerHTML=QURAN_CREDIT;card.appendChild(c)}
+    else if(!q&&c)c.remove();
+    if($("vcard"))renderVerseCard();
+  });
 }
 async function renderVerseCard(){
   let el=$("vcard");
