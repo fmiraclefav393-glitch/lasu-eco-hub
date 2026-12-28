@@ -313,6 +313,23 @@ details.lg[open]>summary .lg-ch{transform:rotate(180deg)}
 #me [hidden]{display:none!important}
 .me-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(var(--acrgb),.14);color:var(--ac)}
 .me-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Me tab redesign + Scripture page */
+.me-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#me .me-tile{align-items:center;justify-content:center;text-align:center;gap:8px;padding:14px 6px;min-height:92px}
+#me .me-tile .me-ic{width:34px;height:34px;background:transparent}
+#me .me-tile .me-ic svg{width:25px;height:25px}
+#me .me-tile b{font-size:13px;line-height:1.25}
+#me .me-tile[data-mt="scrip"]{border-color:#c9a44c!important}
+#me .me-tile[data-mt="scrip"] .me-ic{color:#c9a44c}
+.att-bar{height:9px;border-radius:99px;background:rgba(var(--acrgb),.16);overflow:hidden;margin-top:12px}
+.att-bar i{display:block;height:100%;background:linear-gradient(90deg,#f6e27a,#d4a93c)}
+.att-none{margin:10px 0 0;font-size:13px}
+.shr-li{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;vertical-align:-3px;margin-right:8px}
+.scp-back{background:none;border:0;color:var(--ac);font:inherit;font-weight:700;padding:6px 0;cursor:pointer}
+.scp-h{margin:6px 0 0;font-size:22px;color:var(--tx)}
+.scp-soon{margin-top:14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.scp-soon p{margin:0}
+.scp-chip{font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px;border:1px solid #c9a44c;color:#c9a44c}
 
 /* ===== Tutor drawer: dropdown buttons ===== */
 .acc{border-radius:20px;margin-top:10px;background:var(--card);border:1px solid var(--bd);overflow:hidden}
@@ -631,9 +648,10 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="dl" hidden></section>
 <section id="sr" hidden></section>
 <section id="pl" hidden></section>
+<section id="scrip" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 32 · Study planner</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 33 · Study planner</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -1626,14 +1644,15 @@ function buildBottomBar(){
 }
 function goTab(t){
   if(t==="mem"){openMemorise();return}
-  document.querySelectorAll("#bbar button").forEach(b=>b.classList.toggle("on",b.dataset.bt===t));
-  ["st","at","mt","dl","po","sr","pl","me"].forEach(id=>{if($(id))$(id).hidden=true});
+  document.querySelectorAll("#bbar button").forEach(b=>b.classList.toggle("on",b.dataset.bt===(t==="scrip"?"me":t)));
+  ["st","at","mt","dl","po","sr","pl","me","scrip"].forEach(id=>{if($(id))$(id).hidden=true});
   $("me").hidden=t!=="me";
   if(t==="st"){renderTodaySum();renderVerseCard()}
   if(t==="at")applyAttendance();
   if($("vcard"))$("vcard").hidden=t!=="st";
   if($("tsum"))$("tsum").hidden=t!=="st";
   if(t==="me"){renderMe();return}
+  if(t==="scrip"){renderScripture();window.scrollTo(0,0);return}
   const btn=document.querySelector('nav button[data-t="'+t+'"]');
   if(btn)btn.click();
 }
@@ -1770,29 +1789,36 @@ async function loadAttendance(){
       return `<div class="hx" title="${esc(c)}: ${v.a} of ${v.n}"><div class="hx-shape"><div class="hx-fill" style="height:${p}%"></div><span>${p}%</span></div><small>${esc(c)}</small></div>`;
     }).join("");
     box.innerHTML=`<div class="att">
-      <div class="att-head"><span class="att-label">Attendance</span><span class="sub">${got} of ${total} sessions</span></div>
-      <div class="att-big">${pct==null?"—":pct+"%"}</div>
-      <div class="att-hexes">${hexes||'<p class="sub">No sessions held yet for your courses.</p>'}</div>
+      <div class="att-head"><span class="att-label">Attendance</span><span class="sub">${got} of ${total} sessions${pct==null?"":" · "+pct+"%"}</span></div>
+      <div class="att-bar"><i style="width:${pct||0}%"></i></div>
+      ${hexes?`<div class="att-hexes">${hexes}</div>`:'<p class="sub att-none">No sessions held yet for your courses.</p>'}
     </div>`;
   }catch(e){
     box.innerHTML='<div class="card"><p class="sub">Couldn’t load attendance. Check your connection and reopen the Me tab.</p></div>';
   }
 }
+function renderScripture(){
+  const el=$("scrip");el.hidden=false;
+  el.innerHTML=`<button type="button" class="scp-back" id="scpBack">‹ Back to Me</button><h2 class="scp-h">Scripture Study</h2>${scriptureCardHTML()}<div class="card scp-soon"><span class="me-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg></span><b>Offline Bible and Quran</b><p class="sub">Reading the Bible and Quran without internet is coming soon.</p><span class="scp-chip">Coming soon</span></div>`;
+  $("scpBack").onclick=()=>goTab("me");
+  bindScripture();
+}
 function renderMe(){
   const items=[
-    ["pl","My plan",'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l2.5 2.5L16 9"/></svg>'],
+    ["pl","My Plan",'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l2.5 2.5L16 9"/></svg>'],
     ["dl","Deadlines",'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'],
-    ["po","Rep poster",'<svg viewBox="0 0 24 24"><path d="M4 10v4l10 4V6L4 10z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg>'],
-    ["sr","Study room",BB_ICONS.sr],
-    ["mem","Memorise",'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></svg>']
+    ["sr","Study Room",BB_ICONS.sr],
+    ["mem","Memorise",'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></svg>'],
+    ["scrip","Scripture Study",'<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5zM12 6.5v13"/></svg>'],
+    ["po","Rep Poster",'<svg viewBox="0 0 24 24"><path d="M4 10v4l10 4V6L4 10z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg>']
   ];
   $("me").innerHTML=idCardHTML()+
     '<div id="attbox" style="margin-top:14px"><div class="card"><p class="sub">Loading your attendance…</p></div></div>'+
     '<div class="me-grid">'+items.map(([k,t,ic])=>`<button class="card me-tile" data-mt="${k}"><span class="me-ic">${ic}</span><b>${t}</b></button>`).join("")+'</div>'+
-    shareCardHTML()+scriptureCardHTML();
+    shareCardHTML();
   $("me").querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>goTab(b.dataset.mt));
   $("me").querySelectorAll('[data-mt="po"]').forEach(b=>b.hidden=!isStaffPhone());
-  bindShare();bindScripture();
+  bindShare();
   drawQR();
   refreshOwnStatus();
   loadAttendance();
@@ -2093,7 +2119,7 @@ function scriptureCardHTML(){
   return `<div class="card" style="margin-top:14px"><b style="font-size:16px">Scripture</b><p class="sub" style="margin:4px 0 0">Choose the verse of the day and the text you memorise.</p><div class="sc-row"><button type="button" class="sc-opt${q?"":" on"}" data-sc="bible">Bible</button><button type="button" class="sc-opt${q?" on":""}" data-sc="quran">Quran</button></div>${q?`<div class="qcredit">${QURAN_CREDIT}</div>`:""}</div>`;
 }
 function bindScripture(){
-  document.querySelectorAll("#me [data-sc]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#scrip [data-sc]").forEach(b=>b.onclick=()=>{
     try{localStorage.setItem("scripture",b.dataset.sc)}catch(e){}
     const card=b.closest(".card"),q=b.dataset.sc==="quran";
     card.querySelectorAll("[data-sc]").forEach(x=>x.classList.toggle("on",x===b));
@@ -2982,7 +3008,7 @@ function shareCardHTML(){
   const ic=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
   return `<div class="card shr">
     <div class="shr-top"><span class="me-ic">${SHARE_APP_ICON}</span><span><b>Share with friends</b><span class="sub">Invite a classmate to the Class Hub</span></span></div>
-    <button class="btn" id="shrMain" type="button">Share link</button>
+    <button class="btn" id="shrMain" type="button"><svg class="shr-li" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/></svg>Share link</button>
     <div class="shr-row">
       <button type="button" data-sh="wa">${ic('<path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 9c0 3 3 6 6 6l1.2-1.5-2-1-1 .7c-1-.4-1.8-1.2-2.2-2.2l.7-1-1-2z"/>')}WhatsApp</button>
       <button type="button" data-sh="tg">${ic('<path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/>')}Telegram</button>
