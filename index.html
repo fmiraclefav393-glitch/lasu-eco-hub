@@ -526,6 +526,18 @@ html.xmas #xholly,html.xmas #xholly2{display:block}
 .sp-ring .pg{stroke:var(--ac);stroke-linecap:round;stroke-dasharray:226.2;transition:stroke-dashoffset .9s linear}
 .sp-clk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;color:var(--tx)}
 .sp-clk svg{width:34px;height:34px;transform:none;fill:none;stroke:var(--ac);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* study planner: pro timer ring + icons */
+.sp-ring{width:112px;height:112px}
+.sp-ring svg{transform:none}
+.sp-ring .gl{fill:rgba(8,22,28,.22);stroke:none}
+.sp-ring .tr{fill:none;stroke:rgba(var(--acrgb),.14);stroke-width:6.5}
+.sp-ring .pg{fill:none;stroke:url(#spG);stroke-width:6.5;stroke-linecap:round;filter:url(#spGl);transition:stroke-dashoffset .9s linear}
+.sp-clk{flex-direction:column;line-height:1}
+.sp-clk .tm{font-size:19px;font-weight:700;letter-spacing:.02em}
+.sp-clk em{margin-top:4px;font-style:normal;font-size:9px;font-weight:600;letter-spacing:.16em;color:var(--mu)}
+.sp-links button{display:inline-flex;align-items:center;gap:6px}
+.sp-links button svg,.sp-act .btn svg.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sp-act .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .sp-nt{min-width:0}
 .sp-nt small{color:var(--ac);font-size:12px;font-weight:800;letter-spacing:.02em}
 .sp-nt .t{font-size:18px;font-weight:800;margin:2px 0;color:var(--tx)}
@@ -614,7 +626,7 @@ window.__t=setTimeout(function(){if(window.__ready)return;var p=document.getElem
 <section id="pl" hidden></section>
 <section id="me" hidden></section>
 <section id="po" hidden></section>
-<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 28 · Study planner</footer>
+<footer class="sub" style="text-align:center;margin:28px 0 8px">© 2026 MIRAI Industries · Built by David Favour Miracle. All rights reserved.<br>App version 29 · Study planner</footer>
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="Close">✕</button><div id="lbc"></div></div>
 <script type="module">
@@ -956,21 +968,22 @@ function drawPlanner(){
   w.innerHTML=`<div class="card sp-card">
     <div class="sp-h"><b>Study planner</b><span class="sp-chip">Today</span></div>
     <div class="sp-now">
-      <div class="sp-ring">${ring?`<svg viewBox="0 0 86 86"><circle class="tr" cx="43" cy="43" r="36"/><circle class="pg" id="sppg" cx="43" cy="43" r="36" style="stroke-dashoffset:226.2"/></svg><div class="sp-clk" id="spclk"></div>`:`<div class="sp-clk">${SP_CHECK}</div>`}</div>
+      <div class="sp-ring">${ring?`<svg viewBox="0 0 120 120"><defs><linearGradient id="spG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ef0d0"/><stop offset=".55" stop-color="#22cbe3"/><stop offset="1" stop-color="#1ca4e8"/></linearGradient><filter id="spGl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle class="gl" cx="60" cy="60" r="46"/>${spTicks()}<circle class="tr" cx="60" cy="60" r="50"/><circle id="sppg" class="pg" cx="60" cy="60" r="50" transform="rotate(-90 60 60)"/><circle id="sptip" cx="60" cy="10" r="3.8" fill="#d9ffff" filter="url(#spGl)"/></svg><div class="sp-clk" id="spclk"></div>`:`<div class="sp-clk">${SP_CHECK}</div>`}</div>
       <div class="sp-nt"><small>${lab}</small><div class="t">${esc(ttl)}</div><div class="s">${sub}</div></div>
     </div>
     <div class="sp-tl">${items}</div>
     <div class="sp-act">
-      <button class="btn s" id="spcal">Add to calendar</button>
+      <button class="btn s" id="spcal"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add to calendar</button>
       ${alerts?'<button class="btn s" id="spedit">Edit plan</button>':'<button class="btn s" id="spperm">Turn on alerts</button>'}
     </div>
-    <div class="sp-links">${alerts?"":'<button id="spedit">Edit plan</button>'}<button id="spclear" class="warn">Clear plan</button></div>
+    <div class="sp-links">${alerts?"":'<button id="spedit">Edit plan</button>'}<button id="spclear" class="warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>Clear plan</button></div>
     <p class="sub" id="spmsg" style="margin:8px 0 0">Alerts appear while the app is open or in the background. To be reminded even when the app is closed, tap Add to calendar.</p>
   </div>${spRevSid&&tl.some(t=>t.id===spRevSid)?spReviewHTML(p,tl,spRevSid):""}`;
   spBindMain(w,p,tl);
   if(ring)spUpdateClock(tl,st,now);
   if(spRevSid&&tl.some(t=>t.id===spRevSid))spBindReview(spRevSid);
 }
+function spTicks(){let o="";for(let i=0;i<36;i++){const a=i/36*2*Math.PI,maj=i%3===0,ri=maj?39.2:41.2,ro=43.5;o+=`<line x1="${(60+ri*Math.cos(a)).toFixed(2)}" y1="${(60+ri*Math.sin(a)).toFixed(2)}" x2="${(60+ro*Math.cos(a)).toFixed(2)}" y2="${(60+ro*Math.sin(a)).toFixed(2)}" stroke="${maj?"rgba(180,235,242,.34)":"rgba(180,235,242,.14)"}" stroke-width="${maj?1.4:1}" stroke-linecap="round"/>`}return o}
 function spUpdateClock(tl,st,now){
   const x=tl[st.i],clk=$("spclk"),pg=$("sppg");if(!clk||!pg)return;
   let remain,prog;
@@ -978,8 +991,10 @@ function spUpdateClock(tl,st,now){
   else if(st.k==="study"){remain=x.en-now;prog=(now-x.st)/(x.en-x.st)}
   else if(st.k==="break"){remain=x.ws-now;prog=(now-x.en)/Math.max(1,x.ws-x.en)}
   else{remain=x.we-now;prog=(now-x.ws)/Math.max(1,x.we-x.ws)}
-  clk.textContent=spClock(remain);
-  pg.style.strokeDashoffset=String(226.2*(1-Math.min(1,Math.max(0,prog))));
+  const pr=Math.min(1,Math.max(0,prog)),C=314.16;
+  clk.innerHTML=`<span class="tm">${spClock(remain)}</span><em>LEFT</em>`;
+  pg.style.strokeDasharray=String(C);pg.style.strokeDashoffset=String(C*(1-pr));
+  const tp=$("sptip"),an=(-90+pr*360)*Math.PI/180;if(tp){tp.setAttribute("cx",(60+50*Math.cos(an)).toFixed(2));tp.setAttribute("cy",(60+50*Math.sin(an)).toFixed(2));tp.style.opacity=pr>0.01?"1":"0"}
 }
 function spTick(){
   const sr=$("sr");if(!sr||sr.hidden||!$("spw"))return;
